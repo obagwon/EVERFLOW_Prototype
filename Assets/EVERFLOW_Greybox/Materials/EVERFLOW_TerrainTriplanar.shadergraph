@@ -267,20 +267,6 @@
         {
             "m_OutputSlot": {
                 "m_Node": {
-                    "m_Id": "8a8403c338f34bb587380f5530d32c8e"
-                },
-                "m_SlotId": 5
-            },
-            "m_InputSlot": {
-                "m_Node": {
-                    "m_Id": "04032cb76dc74acc9b49ba73e2321dbf"
-                },
-                "m_SlotId": 0
-            }
-        },
-        {
-            "m_OutputSlot": {
-                "m_Node": {
                     "m_Id": "90eae3bb4dd24a5e94fac51b220c3842"
                 },
                 "m_SlotId": 0
@@ -1673,6 +1659,22 @@
 
 {
     "m_SGVersion": 0,
+    "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
+    "m_ObjectId": "3edf9fb09e124e77a2e8fb7b6957ee97",
+    "m_Id": -1895904684,
+    "m_DisplayName": "Macro Scale",
+    "m_SlotType": 0,
+    "m_Hidden": false,
+    "m_ShaderOutputName": "_Macro_Scale",
+    "m_StageCapability": 2,
+    "m_Value": 0.25,
+    "m_DefaultValue": 0.0,
+    "m_Labels": [],
+    "m_LiteralMode": false
+}
+
+{
+    "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.BlockNode",
     "m_ObjectId": "3f64231908584ca8aeb831d5c0683197",
     "m_Group": {
@@ -1981,6 +1983,12 @@
             "m_Id": "be52bee7a41c49e39925373a3bc4e6a4"
         },
         {
+            "m_Id": "3edf9fb09e124e77a2e8fb7b6957ee97"
+        },
+        {
+            "m_Id": "a6dd00df8a404dcd966148378d5a3ac1"
+        },
+        {
             "m_Id": "93937a8e5d204e949cd43499b67581f0"
         },
         {
@@ -2017,12 +2025,16 @@
     "m_PropertyGuids": [
         "6f43da4f-5e3a-4835-92a8-4959b0c4c32c",
         "375346e3-9faa-4050-805f-e6ede1021475",
-        "ad8c51c7-816e-4e05-b595-00dc29359797"
+        "ad8c51c7-816e-4e05-b595-00dc29359797",
+        "24d3d7ff-9cb0-4e66-a6c2-8973bd43c297",
+        "2c6442a0-efd7-47de-851c-49b14c243b3f"
     ],
     "m_PropertyIds": [
         1392306263,
         -269384664,
-        -1474400203
+        -1474400203,
+        -1895904684,
+        -439839298
     ],
     "m_Dropdowns": [
         "_Layer"
@@ -3157,6 +3169,22 @@
     "m_SpecularAA": false,
     "m_SpecularOcclusionMode": 1,
     "m_OverrideBakedGI": false
+}
+
+{
+    "m_SGVersion": 0,
+    "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
+    "m_ObjectId": "a6dd00df8a404dcd966148378d5a3ac1",
+    "m_Id": -439839298,
+    "m_DisplayName": "Macro Mix",
+    "m_SlotType": 0,
+    "m_Hidden": false,
+    "m_ShaderOutputName": "_Macro_Mix",
+    "m_StageCapability": 2,
+    "m_Value": 0.44999998807907107,
+    "m_DefaultValue": 0.0,
+    "m_Labels": [],
+    "m_LiteralMode": false
 }
 
 {
@@ -4368,8 +4396,8 @@
     "m_ObjectId": "efb5032131e34742881c1eb13a847fea",
     "m_Title": "Simple Blend",
     "m_Position": {
-        "x": -1094.9998779296875,
-        "y": -213.99996948242188
+        "x": -1095.0,
+        "y": -214.00001525878907
     }
 }
 
