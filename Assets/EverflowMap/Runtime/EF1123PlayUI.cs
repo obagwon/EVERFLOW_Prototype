@@ -56,7 +56,10 @@ namespace EverflowMap
             resume.onClick.AddListener(() => { Confirm(); world.SetPaused(false); });
             retry.onClick.AddListener(() => { Confirm(); world.Retry(); });
             pauseTitle.onClick.AddListener(ReturnToTitle);
-            endingTitle.onClick.AddListener(ReturnToTitle);
+            if (world.windmillEpilogue != null)
+                endingTitle.onClick.AddListener(() => { Confirm(); world.ReturnToRestoredMap(); });
+            else
+                endingTitle.onClick.AddListener(ReturnToTitle);
             if (HasControls) closeControls.onClick.AddListener(ToggleControls);
             foreach (var control in new Selectable[] {resume, retry, pauseTitle, endingTitle, music, effects})
             {
@@ -71,7 +74,7 @@ namespace EverflowMap
 
         public void ToggleControls()
         {
-            if (!HasControls || world.Finished) return;
+            if (!HasControls || world.CompletionBlocksInput) return;
             Confirm();
             if (ControlsOpen)
             {
@@ -103,13 +106,16 @@ namespace EverflowMap
 
         void LateUpdate()
         {
-            bool paused = world.Paused, finished = world.Finished;
+            bool paused = world.Paused, finished = world.CompletionBlocksInput;
+            bool restoration = world.windmillEpilogue != null;
+            bool overlook = restoration && world.windmillEpilogue.Playing;
             bool showPause = paused && !finished && !ControlsOpen;
             abilityGuide?.Tick();
-            gameHUD.SetActive(!paused && !finished && !(abilityGuide?.IsOpen ?? false));
+            gameHUD.SetActive(!paused && !finished && !overlook && !(abilityGuide?.IsOpen ?? false));
             pauseMenu.SetActive(showPause);
-            ending.SetActive(finished);
-            cinematicBars.SetActive(world.Cinematic && !paused && !finished);
+            ending.SetActive(overlook || finished);
+            if (restoration) endingTitle.gameObject.SetActive(finished);
+            cinematicBars.SetActive(world.Cinematic && !paused && !finished && !overlook);
             if (showPause && !previousPause)
             {
                 audio.Play(EF1123Sound.MenuChoice, .57f);
@@ -117,19 +123,22 @@ namespace EverflowMap
             }
             if (finished && !previousEnd)
             {
-                endingStars.text = world.interior != null ? "수직 정원 회복   3 / 3" :
-                    world.CollectibleName + "   " + world.Count + " / " + world.courses.Length;
+                if (!restoration)
+                    endingStars.text = world.interior != null ? "수직 정원 회복   3 / 3" :
+                        world.CollectibleName + "   " + world.Count + " / " + world.courses.Length;
                 if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(endingTitle.gameObject);
             }
             previousPause = showPause;
             previousEnd = finished;
-            if (paused || finished) return;
+            if (paused || finished || overlook) return;
 
             var interior = world.interior;
             int stage = interior != null ? world.courses[0].stage : 0;
             starCount.text = interior != null ? stage + " / " + world.courses[0].steps.Length : world.Count + " / " + world.courses.Length;
             if (mission != null)
-                mission.text = interior != null ? interior.Mission(stage) : world.Count == world.courses.Length
+                mission.text = interior != null ? interior.Mission(stage) : world.Finished
+                    ? "회복된 계곡을 둘러보세요."
+                    : world.Count == world.courses.Length
                     ? "풍차 안의 순환 장치를 수리하세요."
                     : "조각 6개로 풍차를 열어 물길을 되살리세요.";
             for (int i = 0; i < abilityIcons.Length; i++)

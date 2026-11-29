@@ -6,16 +6,20 @@ namespace EverflowMap
     public sealed class EFWindmillEpilogue : MonoBehaviour
     {
         public EF1123World world;
+        public EFRestoreState restoration;
         public Transform sails, overlook;
         public Transform[] blossoms;
         public ParticleSystem meadowWind;
-        const float Duration = 6f;
+        const float Duration = 5f;
         Vector3[] blossomSizes;
         float elapsed, rotationSpeed;
         public bool Playing { get; private set; }
+        bool showingOverlook;
 
         internal void Play()
         {
+            if (Playing || world.Finished) return;
+            restoration?.Restore();
             blossomSizes = new Vector3[blossoms.Length];
             for (int i = 0; i < blossoms.Length; i++)
             {
@@ -25,23 +29,26 @@ namespace EverflowMap
             }
             meadowWind.Play();
             Playing = true;
-            world.effects.ShowCutaway(overlook, Duration);
+            world.effects.ShowCutaway(overlook, world.playUI != null ? float.PositiveInfinity : Duration,
+                BeginOverlook, BeginOverlook);
         }
+
+        void BeginOverlook() => showingOverlook = true;
 
         void Update()
         {
             if (world.Paused || (!Playing && !world.Finished)) return;
             rotationSpeed = Mathf.MoveTowards(rotationSpeed, 30f, 13f * Time.deltaTime);
             sails.Rotate(Vector3.forward, rotationSpeed * Time.deltaTime, Space.Self);
-            if (!Playing) return;
+            if (!Playing || !showingOverlook) return;
 
             elapsed += Time.deltaTime;
             for (int i = 0; i < blossoms.Length; ++i)
             {
-                float t = Mathf.Clamp01((elapsed - 1f - i * .13f) / 1.4f);
+                float t = Mathf.Clamp01((elapsed - .5f - .75f * i / blossoms.Length) / 1.4f);
                 blossoms[i].localScale = blossomSizes[i] * Mathf.SmoothStep(0,1,t);
             }
-            if (elapsed < Duration || world.Cinematic) return;
+            if (elapsed < Duration) return;
             Playing = false;
             world.EndWindmillGarden();
         }

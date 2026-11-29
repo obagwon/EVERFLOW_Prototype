@@ -51,6 +51,10 @@ namespace EverflowMap
         public EFMapAnimation jumpFlowerGrowth;
         public Collider jumpFlowerSurface;
         [Min(.1f)] public float jumpFlowerHeight = 5f;
+        public EF1123Target eastJumpFlowerTarget;
+        public EFMapAnimation eastJumpFlowerGrowth;
+        public Collider eastJumpFlowerSurface;
+        [Min(.1f)] public float eastJumpFlowerHeight = 9.5f;
         public EF1123WindChimes windChimes;
         public bool showGliderAtRest;
         public bool grabGliderByProximity;
@@ -88,6 +92,7 @@ namespace EverflowMap
         public int Count => collectedStars.Count;
         public string CollectibleName => playUI == null ? "별" : "숨결 조각";
         public bool Finished { get; private set; }
+        internal bool CompletionBlocksInput => Finished && !exploringRestoredMap && playUI != null;
         public bool AbilityMode { get; private set; }
         public LabAbility Selected { get; private set; }
         public EF1123Target Hovered { get; private set; }
@@ -108,7 +113,7 @@ namespace EverflowMap
         public bool CanGrabFlower => flowerTarget != null && IsCurrentTarget(flowerTarget) && held == null &&
             !player.Traversing && (grabGliderByProximity ? Near(tuftRest, 1.65f, 1.85f) :
                 player.Grounded && Near(flowerTarget.station.position + Vector3.up, 1.4f, 1f));
-        public bool CanLaunchJumpFlower => jumpFlowerSurface != null ? player.HasJumpBoost :
+        public bool CanLaunchJumpFlower => jumpFlowerSurface != null || eastJumpFlowerSurface != null ? player.HasJumpBoost :
             jumpPad != null && jumpDestination != null && courses[5].stage == 1 && player.Grounded &&
             Near(jumpPad.position + Vector3.up, .95f, .8f);
 
@@ -128,7 +133,7 @@ namespace EverflowMap
         EF1123Target pendingFlow, held, flight, flowerTarget;
         Font font;
         MaterialPropertyBlock properties;
-        bool paused, enteringWindmill;
+        bool paused, enteringWindmill, exploringRestoredMap;
         float? timeScaleBeforeGuide;
         float? timeScaleBeforeAim;
         int tutorialStage;
@@ -146,6 +151,8 @@ namespace EverflowMap
             body = player.GetComponent<CharacterController>();
             player.JumpBoostSurface = jumpFlowerSurface;
             player.BoostedJumpHeight = jumpFlowerHeight;
+            player.AdditionalJumpBoostSurface = eastJumpFlowerSurface;
+            player.AdditionalBoostedJumpHeight = eastJumpFlowerHeight;
             if (directModelCasting || modelAimMeshes != null)
                 modelAim = new EF1123ModelAim(this, modelAimMeshes);
             if (playUI != null && windArrowShader != null)
@@ -214,7 +221,7 @@ namespace EverflowMap
         void SetInput()
         {
             bool guideOpen = timeScaleBeforeGuide.HasValue;
-            bool ended = Finished && playUI != null;
+            bool ended = CompletionBlocksInput;
             bool walking = !guideOpen && !paused && !AbilityMode && !Cinematic && !ended && held == null;
             player.enabled = walking;
             player.cinemachineRig.SetInputActive(!guideOpen && !paused && !AbilityMode && !Cinematic && !ended);
@@ -241,7 +248,7 @@ namespace EverflowMap
         }
 
         internal bool CanOpenStartingAbilityGuide =>
-            interior == null && !paused && !Finished && !Cinematic &&
+            interior == null && !paused && !CompletionBlocksInput && !Cinematic &&
             !AbilityMode && !player.Traversing && player.Grounded;
 
         public void SetPaused(bool value)
@@ -273,12 +280,26 @@ namespace EverflowMap
             Finished = true;
             Report("풍차가 다시 돌고 섬에 바람이 돌아왔습니다.");
             SetInput();
-            effects?.Finish();
+            effects?.Finish(keepCutaway: windmillEpilogue != null && playUI != null);
+        }
+
+        internal void ReturnToRestoredMap()
+        {
+            if (windmillEpilogue == null || !CompletionBlocksInput) return;
+            exploringRestoredMap = true;
+            checkpoint = null;
+            recentSafeGround = null;
+            hazardTime = safeGroundTime = 0f;
+            player.transform.rotation = startingPose.rotation;
+            player.Teleport(startingPose.position);
+            effects?.CancelCue();
+            SetInput();
         }
 
         void Update()
         {
-            if (timeScaleBeforeGuide.HasValue || enteringWindmill || (Finished && playUI != null)) return;
+            if (timeScaleBeforeGuide.HasValue || enteringWindmill || CompletionBlocksInput) return;
+            bool showingEpilogue = windmillEpilogue != null && windmillEpilogue.Playing;
             var controlsKey = enableCourseShortcuts ? KeyCode.F8 : KeyCode.F1;
             if (playUI != null && playUI.HasControls && !Cinematic && EFMapInput.KeyDown(controlsKey))
             {
@@ -287,7 +308,7 @@ namespace EverflowMap
                 return;
             }
             bool doorShot = effects != null && effects.ShowingDoor;
-            if (!doorShot && EFMapInput.KeyDown(KeyCode.Escape))
+            if (!doorShot && !showingEpilogue && EFMapInput.KeyDown(KeyCode.Escape))
             {
                 if (playUI != null && playUI.ControlsOpen) playUI.ToggleControls();
                 else if (AbilityMode) LeaveAbility();
@@ -296,7 +317,7 @@ namespace EverflowMap
             }
             if (paused) return;
             if (enableCourseShortcuts && TryTravelToCourseStart()) return;
-            if (!doorShot && EFMapInput.KeyDown(KeyCode.R)) { Retry(); return; }
+            if (!doorShot && !showingEpilogue && EFMapInput.KeyDown(KeyCode.R)) { Retry(); return; }
             if (EFMapInput.KeyDown(KeyCode.C) && !AbilityMode && !Cinematic) player.cinemachineRig.ResetView(true);
             if (!player.Traversing && !Cinematic)
             {
@@ -315,6 +336,8 @@ namespace EverflowMap
             foreach (var motion in motions) motion.Tick(dt);
             if (jumpFlowerSurface != null && !jumpFlowerSurface.enabled && jumpFlowerGrowth.Complete)
                 jumpFlowerSurface.enabled = true;
+            if (eastJumpFlowerSurface != null && !eastJumpFlowerSurface.enabled && eastJumpFlowerGrowth.Complete)
+                eastJumpFlowerSurface.enabled = true;
             if (eastSpring != null) eastSpring.Tick(this, dt);
             if (eastBubble != null) eastBubble.Tick(this, dt);
             TickOrbs(dt);
@@ -372,7 +395,7 @@ namespace EverflowMap
                 }
                 if (EFMapInput.KeyDown(KeyCode.Space) && CanLaunchJumpFlower)
                 {
-                    if (jumpFlowerSurface == null) LaunchFlower();
+                    if (jumpFlowerSurface == null && eastJumpFlowerSurface == null) LaunchFlower();
                     else effects?.Jump();
                 }
             }
@@ -569,7 +592,8 @@ namespace EverflowMap
                     Mathf.Abs(offset.y) <= target.windLaneRadius + .35f &&
                     (horizontal - forward * forwardDistance).sqrMagnitude <= horizontalTolerance * horizontalTolerance &&
                     Vector3.Dot(direction, horizontal.normalized) >= WindAlignment &&
-                    !Physics.Raycast(origin, offset / range, range - .04f, WalkableMask, QueryTriggerInteraction.Ignore);
+                    (!Physics.Raycast(origin, offset / range, out var hit, Mathf.Max(0f, range - .04f),
+                        WalkableMask, QueryTriggerInteraction.Ignore) || windChimes.IsBellContact(target, hit.collider));
             }
 
             float distance = Vector3.Dot(offset, direction);
@@ -778,6 +802,8 @@ namespace EverflowMap
             if (target.flyTo == null) effects?.Impact(target, hitPoint, showCutaway: !chimeHasCutaway);
             if (jumpFlowerGrowth != null && target == courses[5].steps[0])
                 jumpFlowerGrowth.Begin();
+            if (eastJumpFlowerGrowth != null && target == eastJumpFlowerTarget)
+                eastJumpFlowerGrowth.Begin();
         }
 
         void TryGrab()
@@ -823,7 +849,7 @@ namespace EverflowMap
 
         bool TryTravelToCourseStart()
         {
-            if (Cinematic || interior != null || Finished || held != null || player.Traversing) return false;
+            if (Cinematic || interior != null || CompletionBlocksInput || held != null || player.Traversing) return false;
             for (int i = 0; i < Mathf.Min(courses.Length, CourseKeys.Length); i++)
             {
                 if (!EFMapInput.KeyDown(CourseKeys[i])) continue;
@@ -988,7 +1014,7 @@ namespace EverflowMap
 
         void ReturnToSafety(bool automatic)
         {
-            if (Finished && playUI != null) return;
+            if (CompletionBlocksInput) return;
             RetryCount++;
             hazardTime = safeGroundTime = 0;
             flight = held = null;

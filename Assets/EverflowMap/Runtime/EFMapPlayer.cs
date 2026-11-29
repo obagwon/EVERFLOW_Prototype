@@ -48,8 +48,14 @@ namespace EverflowMap
         public bool Grounded => controller!=null&&controller.isGrounded&&velocity.y<=.1f&&airGrace<=0;
         internal Collider JumpBoostSurface { get; set; }
         internal float BoostedJumpHeight { get; set; }
-        internal bool HasJumpBoost => Grounded && JumpBoostSurface != null && JumpBoostSurface.enabled &&
-            supportTransform == JumpBoostSurface.transform;
+        internal Collider AdditionalJumpBoostSurface { get; set; }
+        internal float AdditionalBoostedJumpHeight { get; set; }
+        internal bool HasJumpBoost => SupportedJumpBoost > 0f;
+        float SupportedJumpBoost => !Grounded ? 0f :
+            IsJumpSupport(JumpBoostSurface) ? BoostedJumpHeight :
+            IsJumpSupport(AdditionalJumpBoostSurface) ? AdditionalBoostedJumpHeight : 0f;
+
+        bool IsJumpSupport(Collider surface) => surface != null && surface.enabled && supportTransform == surface.transform;
         public int TeleportVersion {get;private set;}
         public bool Traversing { get; private set; }
         public event System.Action<bool> TraversalFinished;
@@ -171,7 +177,7 @@ namespace EverflowMap
             airGrace = Mathf.Max(0, airGrace - Time.deltaTime);
             if (controller.isGrounded && airGrace <= 0)
             {
-                bool jumpBoost = HasJumpBoost;
+                float jumpBoost = SupportedJumpBoost;
                 FollowGroundSupport();
                 velocity.y = -2;
                 momentum = Vector3.MoveTowards(momentum, Vector3.zero, Time.deltaTime * 35);
@@ -181,7 +187,7 @@ namespace EverflowMap
                     { FlowerUsed = true; LaunchTo(ground.launchTarget.position, 14); }
                     else
                     {
-                        float height = jumpBoost ? BoostedJumpHeight : jumpHeight;
+                        float height = jumpBoost > 0f ? jumpBoost : jumpHeight;
                         velocity.y = Mathf.Sqrt(2 * gravity * height);
                         supportTransform = null;
                     }

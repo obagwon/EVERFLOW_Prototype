@@ -10,10 +10,13 @@ namespace EverflowMap
         {
             public EF1123Target target;
             public Transform hanger;
+            [Tooltip("Solid bell surface that can receive FLOW.")]
+            public Collider windContact;
             public Light glow;
             public GameObject litMarker;
             public GameObject gateMarker;
             public GameObject gateBlade;
+            public Transform ringCameraPose;
             internal bool rung;
         }
 
@@ -34,6 +37,13 @@ namespace EverflowMap
         internal bool IsWindReceiver(EF1123Target target) =>
             target != null && (target == left.target || target == right.target ||
                 target == third?.target || target == gateWindTarget);
+
+        internal bool IsBellContact(EF1123Target target, Collider hit)
+        {
+            var chime = target == left.target ? left : target == right.target ? right :
+                target == third?.target ? third : null;
+            return chime != null && chime.windContact == hit;
+        }
 
         internal string CastBlock(EF1123Target target) =>
             target == gateWindTarget && !AllRung ? "종 세 개를 울려 풍차 날개를 완성하세요." : null;
@@ -65,12 +75,17 @@ namespace EverflowMap
             }
             else return false;
 
-            if (!Ring(chime, note)) return false;
+            if (!MarkRung(chime)) return false;
             if (chime.gateBlade != null && effects != null && gateBladeCameraPose != null)
             {
+                if (chime.ringCameraPose != null)
+                    effects.ShowCutaway(chime.ringCameraPose, 1f, () => PlayRing(chime, note));
+                else
+                    PlayRing(chime, note);
                 ShowBlade(chime.gateBlade.transform, effects);
                 return true;
             }
+            PlayRing(chime, note);
             if (chime.gateBlade != null) chime.gateBlade.SetActive(true);
             OnChimesReady(effects);
             return false;
@@ -95,7 +110,8 @@ namespace EverflowMap
             Vector3 scale = blade.localScale;
             Coroutine assembly = null;
             bool fitted = false;
-            effects.ShowCutaway(gateBladeCameraPose, 2f,
+            const float lead = .12f;
+            effects.ShowCutaway(gateBladeCameraPose, lead + 2f,
                 () => assembly = StartCoroutine(Assemble()), Finish);
 
             void Fit()
@@ -116,7 +132,7 @@ namespace EverflowMap
 
             IEnumerator Assemble()
             {
-                const float lead = .4f, duration = .73f;
+                const float duration = .73f;
                 for (float elapsed = 0; elapsed < lead; elapsed += ShotDelta())
                     yield return null;
 
@@ -147,15 +163,19 @@ namespace EverflowMap
             else gate.Open();
         }
 
-        bool Ring(Chime chime, EF1123Sound note)
+        static bool MarkRung(Chime chime)
         {
             if (chime.rung) return false;
             chime.rung = true;
             chime.litMarker.SetActive(true);
             if (chime.gateMarker != null) chime.gateMarker.SetActive(true);
+            return true;
+        }
+
+        void PlayRing(Chime chime, EF1123Sound note)
+        {
             audioFeedback?.Play(note);
             StartCoroutine(Swing(chime));
-            return true;
         }
 
         static IEnumerator Swing(Chime chime)

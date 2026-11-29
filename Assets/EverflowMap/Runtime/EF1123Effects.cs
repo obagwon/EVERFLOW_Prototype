@@ -43,7 +43,7 @@ namespace EverflowMap
         readonly Queue<CutawayShot> pendingShots = new();
         readonly ParticleSystem[] bursts = new ParticleSystem[3];
         MaterialPropertyBlock properties;
-        bool heldParticles, grounded;
+        bool heldParticles, grounded, waitingForDoors;
         int nextBurst, teleports, cueStartFrame;
         float cueTime, effectTime, mechanismDelay;
         CutawayShot activeShot;
@@ -202,9 +202,9 @@ namespace EverflowMap
             if (finalStar) audio.Play(EF1123Sound.Door, .88f);
         }
 
-        public void Finish()
+        public void Finish(bool keepCutaway = false)
         {
-            CancelCue();
+            if (!keepCutaway) CancelCue();
             audio.SetTheme(EF1123Audio.Theme.Ending);
             audio.Ambience(0, true);
         }
@@ -240,7 +240,12 @@ namespace EverflowMap
         internal void WindmillSparks(Vector3 point, int count) => Emit(point, Colors[(int)LabAbility.Flow], count);
 
         internal void ShowDoorOpening(Transform pose, params EF1123Motion[] doors)
-            => ScheduleCutaway(new CutawayShot(pose, 3f, doors));
+        {
+            float seconds = 3f;
+            foreach (var door in doors)
+                seconds = Mathf.Max(seconds, door.openDelay + door.seconds + .75f);
+            ScheduleCutaway(new CutawayShot(pose, seconds, doors));
+        }
 
         void ScheduleCutaway(CutawayShot shot)
         {
@@ -262,9 +267,8 @@ namespace EverflowMap
             cutaway.Priority = 220;
             cueTime = shot.seconds;
             cueStartFrame = Time.frameCount;
-            ShowingDoor = shot.doors != null;
+            ShowingDoor = waitingForDoors = shot.doors != null;
             world.SetCinematic(true);
-            shot.OpenDoors();
             shot.onStart?.Invoke();
         }
 
@@ -272,6 +276,8 @@ namespace EverflowMap
         {
             var finished = activeShot;
             activeShot = default;
+            if (waitingForDoors) finished.OpenDoors();
+            waitingForDoors = false;
             finished.onFinish?.Invoke();
         }
 
@@ -293,10 +299,15 @@ namespace EverflowMap
 
         void LateUpdate()
         {
-            bool stopped = world.AbilityMode || world.Paused || world.Finished;
+            bool stopped = world.AbilityMode || world.Paused || world.CompletionBlocksInput;
             if (!stopped)
             {
                 effectTime += Time.deltaTime;
+                if (waitingForDoors && Time.frameCount != cueStartFrame)
+                {
+                    activeShot.OpenDoors();
+                    waitingForDoors = false;
+                }
                 if (cueTime > 0 && Time.frameCount != cueStartFrame && (cueTime -= Time.deltaTime) <= 0)
                 {
                     if (pendingShots.TryDequeue(out var shot))

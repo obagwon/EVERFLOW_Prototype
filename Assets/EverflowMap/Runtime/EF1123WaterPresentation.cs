@@ -23,6 +23,35 @@ namespace EverflowMap
         }
 
         [Serializable]
+        public sealed class PondLeaf
+        {
+            public Renderer leaf;
+            public Collider support;
+            float dryLeaf, drySupport, leafLift, supportLift;
+
+            internal void Measure(float fullSurface, float groupRise)
+            {
+                dryLeaf = leaf.transform.localPosition.y;
+                drySupport = support.transform.localPosition.y;
+                leafLift = fullSurface - groupRise - leaf.bounds.max.y;
+                supportLift = fullSurface - groupRise - support.bounds.max.y;
+            }
+
+            internal void Rise(float progress)
+            {
+                Lift(leaf.transform, dryLeaf + leafLift * progress);
+                Lift(support.transform, drySupport + supportLift * progress);
+            }
+
+            static void Lift(Transform target, float height)
+            {
+                Vector3 position = target.localPosition;
+                position.y = height;
+                target.localPosition = position;
+            }
+        }
+
+        [Serializable]
         public sealed class OverflowBasin
         {
             public EF1123Motion catchment;
@@ -43,6 +72,8 @@ namespace EverflowMap
             public float leakSill;
             public float spillCrest;
             public float dryLeafWaterline;
+            [Min(0f)] public float leafFreeboard = .14f;
+            public PondLeaf[] pondLeaves = Array.Empty<PondLeaf>();
             public float ferryBedWaterline;
 
             float bloomTime = -1f, spillTime = -1f, sealTime = -1f;
@@ -79,6 +110,8 @@ namespace EverflowMap
                     dryTank = tank.transform.position.y;
                     dryPond = pond.transform.position.y;
                     dryLeaves = floatingLeaves.position.y;
+                    foreach (var leaf in pondLeaves)
+                        leaf.Measure(pondLevel + leafFreeboard, Mathf.Max(0f, pondLevel - dryLeafWaterline));
                     if (ferryBuoyancy) dryFerry = ferryBuoyancy.position;
                 }
 
@@ -109,7 +142,10 @@ namespace EverflowMap
 
                 float pondTop = Mathf.Lerp(dryPond, pondLevel, Fill(pondTime, 2.75f));
                 SetHeight(pond.transform, pondTop);
-                SetHeight(floatingLeaves, dryLeaves + Mathf.Max(0f, pondTop - dryLeafWaterline));
+                float leafRise = Mathf.Max(0f, pondTop - dryLeafWaterline);
+                float leafProgress = Mathf.InverseLerp(dryLeafWaterline, pondLevel, pondTop);
+                SetHeight(floatingLeaves, dryLeaves + leafRise);
+                foreach (var leaf in pondLeaves) leaf.Rise(leafProgress);
                 if (ferryBuoyancy)
                 {
                     float floatProgress = Mathf.InverseLerp(ferryBedWaterline, pondLevel, pondTop);

@@ -63,7 +63,7 @@ namespace EverflowMVP.Editor
             string[] expected =
             {
                 EverflowMap.EF1123PlayUI.TitleScene,
-                "Assets/Scenes/EVERFLOW_Map1123_puzzle_lkh_final.unity",
+                "Assets/Scenes/EVERFLOW_Map1123_puzzle_lkh.unity",
                 "Assets/Scenes/inside_fan.unity"
             };
             Require(profile.overrideGlobalScenes &&

@@ -147,7 +147,7 @@ PlayerSettings:
   loadStoreDebugModeEnabled: 0
   visionOSBundleVersion: 1.0
   tvOSBundleVersion: 1.0
-  bundleVersion: 1.3.1
+  bundleVersion: 1.4.0
   preloadedAssets:
   - {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   metroInputSource: 0
@@ -887,6 +887,7 @@ PlayerSettings:
     Server: HAW_SHORELINE;HAW_SHORELINE_1_0
     Standalone: SENTIS_ANALYTICS_ENABLED;APP_UI_EDITOR_ONLY;URP_COMPATIBILITY_MODE;HAW_SHORELINE;HAW_SHORELINE_1_0
     WebGL: HAW_SHORELINE;HAW_SHORELINE_1_0
+    Windows Store Apps: 
     iPhone: HAW_SHORELINE;HAW_SHORELINE_1_0
   additionalCompilerArguments: {}
   platformArchitecture: {}

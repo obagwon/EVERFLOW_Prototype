@@ -70,7 +70,9 @@ namespace EverflowMVP.Editor
         }
 
         [MenuItem("Tools/EVERFLOW/Release/3. Build Windows Release (Next Patch)")]
-        public static void BuildWindows()
+        public static void BuildWindows() => BuildWindowsVersion(null);
+
+        public static void BuildWindowsVersion(string requestedVersion)
         {
             if (building || BuildPipeline.isBuildingPlayer || EditorApplication.isPlayingOrWillChangePlaymode)
                 throw new InvalidOperationException("Stop Play mode and wait for any running build.");
@@ -89,7 +91,9 @@ namespace EverflowMVP.Editor
             }
             EFReleaseSetup.Configure();
             string previous = PlayerSettings.bundleVersion;
-            string candidate = NextVersion(previous);
+            string candidate = requestedVersion ?? NextVersion(previous);
+            if (!Version.TryParse(candidate, out var parsed) || parsed.Build < 0 || parsed.Revision >= 0)
+                throw new ArgumentException("Expected a major.minor.patch version.", nameof(requestedVersion));
             string folder = Path.Combine("Build", candidate);
             if (Directory.Exists(folder)) folder += "-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss") + "-" + Guid.NewGuid().ToString("N").Substring(0, 6);
             Directory.CreateDirectory(folder);
