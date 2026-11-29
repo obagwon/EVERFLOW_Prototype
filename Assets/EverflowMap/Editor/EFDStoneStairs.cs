@@ -30,24 +30,21 @@ public static class EFDStoneStairs
         var old = group.Cast<Transform>().Where(c => OldPrefixes.Any(p => c.name.StartsWith(p))).ToList();
         var prev = group.Find(ModelName);
 
-        // 1) 맞출 범위
-        Bounds bb;
-        if (prev) bb = RenderBounds(prev.gameObject);          // 다시 놓기: 이전 돌계단 자리
-        else
+        // 1) 맞출 범위 = 옛 나무 계단 (꺼져 있으면 잠깐 켜서 잼)
+        if (old.Count == 0) { Msg("옛 나무 계단 조각을 못 찾았어요."); return; }
+        var wasOn = old.Select(o => o.gameObject.activeSelf).ToList();
+        foreach (var o in old) o.gameObject.SetActive(true);
+        Bounds bb = new Bounds(); bool first = true; float bottom = float.MaxValue;
+        foreach (var o in old)
         {
-            if (old.Count == 0 || old.Any(o => !o.gameObject.activeInHierarchy)) { Msg("옛 나무 계단 조각이 꺼져 있거나 없어요. 먼저 '되돌리기'를 눌러 켜 주세요."); return; }
-            // 가로·깊이·윗면 = 밟는 판(tread, lookout plank)의 콜라이더, 바닥 = 다리·받침 맨 아래
-            bb = new Bounds(); bool first = true; float bottom = float.MaxValue;
-            foreach (var o in old)
-            {
-                if (o.name.StartsWith("D stair tread") || o.name.StartsWith("D lookout plank"))
-                    foreach (var c in o.GetComponentsInChildren<Collider>())
-                    { if (first) { bb = c.bounds; first = false; } else bb.Encapsulate(c.bounds); }
-                foreach (var r in o.GetComponentsInChildren<Renderer>()) bottom = Mathf.Min(bottom, r.bounds.min.y);
-            }
-            if (first) { Msg("나무 계단 발판 콜라이더를 못 찾았어요."); return; }
-            if (bottom < bb.min.y) { var mn = bb.min; mn.y = bottom; bb.SetMinMax(mn, bb.max); }
+            if (o.name.StartsWith("D stair tread") || o.name.StartsWith("D lookout plank"))
+                foreach (var c in o.GetComponentsInChildren<Collider>())
+                { if (first) { bb = c.bounds; first = false; } else bb.Encapsulate(c.bounds); }
+            foreach (var r in o.GetComponentsInChildren<Renderer>()) bottom = Mathf.Min(bottom, r.bounds.min.y);
         }
+        for (int i = 0; i < old.Count; i++) old[i].gameObject.SetActive(wasOn[i]);
+        if (first) { Msg("나무 계단 발판 콜라이더를 못 찾았어요."); return; }
+        if (bottom < bb.min.y) { var mn = bb.min; mn.y = bottom; bb.SetMinMax(mn, bb.max); }
 
         Undo.SetCurrentGroupName("D 돌계단 교체");
         if (prev) Undo.DestroyObjectImmediate(prev.gameObject);
@@ -56,8 +53,7 @@ public static class EFDStoneStairs
         var go = (GameObject)PrefabUtility.InstantiatePrefab(model, group);
         Undo.RegisterCreatedObjectUndo(go, "D 돌계단");
         go.name = ModelName;
-        go.transform.localScale = Vector3.one;
-        go.transform.rotation = Quaternion.identity;
+        // FBX가 가진 기본 회전·크기는 그대로 두고(위아래 유지) 위치만 0으로
         go.transform.position = Vector3.zero;
 
         // 방향: Front → Back 이 월드 +Z(계단 올라가는 쪽), West 가 -X
@@ -65,7 +61,8 @@ public static class EFDStoneStairs
         if (front && back)
         {
             Vector3 d = back.position - front.position; d.y = 0;
-            go.transform.rotation = Quaternion.FromToRotation(d.normalized, Vector3.forward);
+            float yaw = Vector3.SignedAngle(d.normalized, Vector3.forward, Vector3.up);   // 좌우 회전(Y축)만
+            go.transform.rotation = Quaternion.AngleAxis(yaw, Vector3.up) * go.transform.rotation;
             if (west)
             {
                 Vector3 mid = (front.position + back.position) * 0.5f;
