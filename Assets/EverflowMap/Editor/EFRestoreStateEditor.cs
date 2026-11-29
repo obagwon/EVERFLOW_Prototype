@@ -22,8 +22,9 @@ public class EFRestoreStateEditor : Editor
             if (GUILayout.Button("후 상태 보기 (회복)", GUILayout.Height(30))) Set(s, true);
             GUI.backgroundColor = Color.white;
         }
+        if (GUILayout.Button("점검 (지형별로 뭐가 바뀌는지)")) Report(s);
         if (s.restored) EditorGUILayout.HelpBox("지금 '후' 상태예요. 씬 저장 전에 '전 상태 보기'로 돌려 두세요.\n꽃 디테일은 후 상태에서 칠하세요 (전 상태에선 안 보임).", MessageType.Warning);
-        else if (s.flowerDetails != null && s.flowerDetails.Length > 0) EditorGUILayout.HelpBox("전 상태라 꽃 디테일이 안 보여요. 꽃을 칠하려면 '후 상태 보기'를 먼저.", MessageType.Info);
+        else if (s.flowerDetails != null && s.flowerDetails.Length > 0) EditorGUILayout.HelpBox("전 상태라 꽃 칠은 보관함에 들어가 있어요. 꽃을 칠하거나 고치려면 '후 상태 보기'를 먼저.\n(전 상태에서 새로 칠한 꽃도 다음에 '전 상태 보기'를 누르면 보관함으로 들어가요)", MessageType.Info);
     }
 
     [MenuItem("EVERFLOW/상태 보기: 전 (시든)")] static void MBefore() { var s = Find(); if (s) Set(s, false); }
@@ -38,23 +39,52 @@ public class EFRestoreStateEditor : Editor
     static void Set(EFRestoreState s, bool after)
     {
         if (Application.isPlaying) { s.Apply(after); return; }
-        if (after && s.terrain && (!s.restoredLayer || s.terrain.terrainData.terrainLayers.Contains(s.restoredLayer) && s.restoredLayer != s.terrain.terrainData.terrainLayers.ElementAtOrDefault(s.slot)))
-            MakeRestoredLayer(s);
+        if (!s.restoredLayer || !s.restoredLayer.name.Contains("restored")) MakeRestoredLayer(s);
+        if (!s.stash) MakeStash(s);
+        if (s.stash) Undo.RecordObject(s.stash, "상태");
         Undo.SetCurrentGroupName(after ? "후 상태 보기" : "전 상태 보기");
         Undo.RecordObject(s, "상태");
         foreach (var g in (s.afterOnly ?? new GameObject[0]).Concat(s.beforeOnly ?? new GameObject[0])) if (g) Undo.RecordObject(g, "상태");
         foreach (var rec in Object.FindObjectsByType<EFDryRecord>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         { var r = rec.GetComponent<Renderer>(); if (r) Undo.RecordObject(r, "상태"); }
-        if (s.terrain) Undo.RegisterCompleteObjectUndo(s.terrain.terrainData, "상태");
+        var ts = EFRestoreState.AllTerrains();
+        // 지형은 Undo 기록 안 함 (지형 전체를 통째로 복사해서 메모리가 터질 수 있음). 되돌리기는 '전 상태 보기' 버튼으로
         s.Apply(after);
-        if (s.terrain) { EditorUtility.SetDirty(s.terrain.terrainData); s.terrain.Flush(); }
+        foreach (var t in ts) if (t.terrainData) { EditorUtility.SetDirty(t.terrainData); t.Flush(); }
+        if (s.stash) { EditorUtility.SetDirty(s.stash); AssetDatabase.SaveAssetIfDirty(s.stash); }
         EditorUtility.SetDirty(s);
         SceneView.RepaintAll();
     }
 
+    static void MakeStash(EFRestoreState s)
+    {
+        if (!AssetDatabase.IsValidFolder("Assets/EverflowMap")) AssetDatabase.CreateFolder("Assets", "EverflowMap");
+        const string path = "Assets/EverflowMap/EF_FlowerStash.asset";
+        var st = AssetDatabase.LoadAssetAtPath<EFFlowerStash>(path);
+        if (!st) { st = ScriptableObject.CreateInstance<EFFlowerStash>(); AssetDatabase.CreateAsset(st, path); AssetDatabase.SaveAssets(); }
+        Undo.RecordObject(s, "보관함"); s.stash = st;
+    }
+
+    static void Report(EFRestoreState s)
+    {
+        var sb = new System.Text.StringBuilder();
+        foreach (var t in EFRestoreState.AllTerrains())
+        {
+            var td = t.terrainData; if (!td) continue;
+            var ls = td.terrainLayers;
+            sb.AppendLine($"[{t.name}]  바닥 칸: " + string.Join(", ", ls.Select((l, i) => $"{i}:{(l ? l.name : "-")}")));
+            var ps = td.detailPrototypes;
+            sb.AppendLine("   디테일: " + string.Join(", ", ps.Select((p, i) => $"{i}:{(p.prototype ? p.prototype.name : p.prototypeTexture ? p.prototypeTexture.name : "-")}(h{p.maxHeight:0.##})")));
+        }
+        sb.AppendLine($"\nDry Layer: {(s.dryLayer ? s.dryLayer.name : "없음")} / Restored: {(s.restoredLayer ? s.restoredLayer.name : "없음")}");
+        sb.AppendLine("Flower Details: " + string.Join(", ", (s.flowerDetails ?? new EFRestoreState.FlowerDetail[0]).Select(f => f.prefab ? f.prefab.name : f.texture ? f.texture.name : "빈 칸")));
+        Debug.Log("[EFRestoreState 점검]\n" + sb);
+        EditorUtility.DisplayDialog("전/후 상태 점검", sb.ToString(), "확인");
+    }
+
     static void MakeRestoredLayer(EFRestoreState s)
     {
-        var ls = s.terrain.terrainData.terrainLayers;
+        var ls = EFRestoreState.AllTerrains().SelectMany(t => t.terrainData ? t.terrainData.terrainLayers : new TerrainLayer[0]).Where(l => l).Distinct().ToArray();
         var green = s.restoredLayer ? s.restoredLayer : ls.FirstOrDefault(l => l && l != s.dryLayer && l.name.ToLower().Contains("grass") && !l.name.ToLower().Contains("dry"));
         if (!green) { EditorUtility.DisplayDialog("전/후 상태", "초록 풀 레이어를 못 찾았어요. 'Restored Layer' 칸에 직접 넣어 주세요.", "확인"); return; }
         if (!AssetDatabase.IsValidFolder("Assets/EverflowMap")) AssetDatabase.CreateFolder("Assets", "EverflowMap");
@@ -70,12 +100,13 @@ public class EFRestoreStateEditor : Editor
     {
         Undo.RecordObject(s, "자동 채우기");
         if (!s.terrain) s.terrain = Terrain.activeTerrain;
-        if (s.terrain && !s.dryLayer) s.dryLayer = s.terrain.terrainData.terrainLayers.FirstOrDefault(l => l && l.name.ToLower().Contains("dry"));
+        if (!s.dryLayer) s.dryLayer = EFRestoreState.AllTerrains().SelectMany(t => t.terrainData ? t.terrainData.terrainLayers : new TerrainLayer[0]).FirstOrDefault(l => l && l.name.ToLower().Contains("dry"));
         if (!s.restoredLayer) s.restoredLayer = AssetDatabase.LoadAssetAtPath<TerrainLayer>("Assets/EverflowMap/layer_ground_restored.terrainlayer");
+        if (!s.stash) MakeStash(s);
         // 풀 짝: 지형 디테일 목록에서 이름이 "_Dry" 로 끝나는 프리팹 → 같은 이름(_Dry 없음) 프리팹과 짝
         var pairs = (s.grass ?? new EFRestoreState.GrassPair[0]).Where(g => g != null && g.dry).ToList();
-        if (s.terrain)
-            foreach (var p in s.terrain.terrainData.detailPrototypes)
+        foreach (var tt in EFRestoreState.AllTerrains()) if (tt.terrainData)
+            foreach (var p in tt.terrainData.detailPrototypes)
             {
                 var go = p.prototype; if (!go) continue;
                 bool isDry = go.name.EndsWith("_Dry");
