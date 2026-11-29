@@ -883,7 +883,11 @@ PlayerSettings:
   webWasm2023: 0
   webEnableSubmoduleStrippingCompatibility: 0
   scriptingDefineSymbols:
-    Standalone: SENTIS_ANALYTICS_ENABLED;APP_UI_EDITOR_ONLY;URP_COMPATIBILITY_MODE
+    Android: HAW_SHORELINE;HAW_SHORELINE_1_0
+    Server: HAW_SHORELINE;HAW_SHORELINE_1_0
+    Standalone: SENTIS_ANALYTICS_ENABLED;APP_UI_EDITOR_ONLY;URP_COMPATIBILITY_MODE;HAW_SHORELINE;HAW_SHORELINE_1_0
+    WebGL: HAW_SHORELINE;HAW_SHORELINE_1_0
+    iPhone: HAW_SHORELINE;HAW_SHORELINE_1_0
   additionalCompilerArguments: {}
   platformArchitecture: {}
   scriptingBackend:

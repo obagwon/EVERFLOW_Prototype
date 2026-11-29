@@ -43,7 +43,7 @@ public class EFDryTint : EditorWindow
         contrast = EditorGUILayout.Slider("무늬 대비", contrast, 0.3f, 1.8f);
         keepHue = EditorGUILayout.Slider("원래 색 남기기", keepHue, 0f, 0.6f);
         GUI.enabled = true;
-        allMats = EditorGUILayout.ToggleLeft("모든 재질 (잎 이름이 아니어도 — 연잎·풀 덩어리 등)", allMats);
+        allMats = EditorGUILayout.ToggleLeft("초록이 아닌 부분도 전부 칠하기 (보통은 끔: 줄기·껍질은 그대로)", allMats);
         var sel = Selection.gameObjects.Where(g => g.scene.IsValid()).ToArray();
         EditorGUILayout.LabelField($"선택: {sel.Length}개  /  바뀔 재질: {Targets(sel).Select(t => t.mat).Distinct().Count()}종");
         GUILayout.Space(6);
@@ -61,7 +61,7 @@ public class EFDryTint : EditorWindow
             {
                 var m = mats[i]; if (!m) continue;
                 string n = (m.name + " " + (m.mainTexture ? m.mainTexture.name : "")).ToLower();
-                if (allMats || LeafWords.Any(wd => n.Contains(wd))) yield return (r, i, m);
+                yield return (r, i, m);   // 재질 이름 상관없이 전부 → 텍스처에서 초록 부분만 바꿈
             }
         }
     }
@@ -69,7 +69,7 @@ public class EFDryTint : EditorWindow
     void Apply(GameObject[] sel)
     {
         var list = Targets(sel).ToList();
-        if (list.Count == 0) { EditorUtility.DisplayDialog("시든 색", "바꿀 잎 재질을 못 찾았어요. '모든 재질'을 체크해 보세요.", "확인"); return; }
+        if (list.Count == 0) { EditorUtility.DisplayDialog("시든 색", "선택한 것 안에 렌더러가 없어요. Hierarchy 에서 나무·연잎 오브젝트를 선택해 주세요.", "확인"); return; }
         if (!AssetDatabase.IsValidFolder("Assets/EverflowMap")) AssetDatabase.CreateFolder("Assets", "EverflowMap");
         if (!AssetDatabase.IsValidFolder(OutDir)) AssetDatabase.CreateFolder("Assets/EverflowMap", "DryGrass");
         Undo.SetCurrentGroupName("시든 색으로");
@@ -78,7 +78,8 @@ public class EFDryTint : EditorWindow
         foreach (var m in list.Select(t => t.mat).Distinct())
         {
             var dm = MakeDry(m, list.First(t => t.mat == m).r, out string info);
-            if (dm) { made[m] = dm; log.Add(info); } else log.Add($"{m.name}: 텍스처 없음 → 색만 바꿈"); 
+            if (dm) made[m] = dm;
+            log.Add(info);
         }
         foreach (var g in list.GroupBy(t => t.r))
         {
@@ -113,7 +114,7 @@ public class EFDryTint : EditorWindow
     {
         string texProp = mat.HasProperty("_BaseMap") && mat.GetTexture("_BaseMap") ? "_BaseMap" : "_MainTex";
         var tex = mat.HasProperty(texProp) ? mat.GetTexture(texProp) as Texture2D : null;
-        string matPath = $"{OutDir}/{Safe(mat.name)}_Dry.mat";
+        string matPath = $"{OutDir}/{Safe(mat.name)}_LeafDry.mat";
         var dm = AssetDatabase.LoadAssetAtPath<Material>(matPath);
         if (!dm) { dm = new Material(mat); AssetDatabase.CreateAsset(dm, matPath); } else dm.CopyPropertiesFromMaterial(mat);
         Color tcol = sameAsGrass ? GrassTex : T;
@@ -122,13 +123,12 @@ public class EFDryTint : EditorWindow
         // 틴트(곱하기 색)는 밝기만 남기고 회색으로 → 초록 틴트가 다시 덮지 않게
         foreach (var p in new[] { "_BaseColor", "_Color" })
             if (dm.HasProperty(p)) { var c = dm.GetColor(p); float l = 0.299f * c.r + 0.587f * c.g + 0.114f * c.b; dm.SetColor(p, new Color(l, l, l, c.a)); }
-        if (sameAsGrass)
-            foreach (var p in new[] { "_BaseColor", "_Color" }) if (dm.HasProperty(p)) dm.SetColor(p, new Color(mul.r, mul.g, mul.b, dm.GetColor(p).a));
         if (tex && sameAsGrass)
-        {   // 마른 풀 프롭이 이미 만든 같은 텍스처가 있으면 그대로
+        {   // 마른 풀 프롭이 이미 만든 같은 텍스처가 있으면 그대로 (+ 재질 색에 풀 색 곱하기)
             var exist = AssetDatabase.LoadAssetAtPath<Texture2D>($"{OutDir}/{tex.name}_dry.png");
             if (exist)
             {
+                foreach (var p in new[] { "_BaseColor", "_Color" }) if (dm.HasProperty(p)) dm.SetColor(p, new Color(mul.r, mul.g, mul.b, dm.GetColor(p).a));
                 dm.SetTexture(texProp, exist);
                 if (texProp == "_BaseMap" && dm.HasProperty("_MainTex")) dm.SetTexture("_MainTex", exist);
                 EditorUtility.SetDirty(dm); info = $"{mat.name}: 풀과 같은 텍스처 {exist.name} × {Hex(mul)}"; return dm;
@@ -136,11 +136,16 @@ public class EFDryTint : EditorWindow
         }
         if (!tex)
         {
+            Color bc = mat.HasProperty("_BaseColor") ? mat.GetColor("_BaseColor") : mat.HasProperty("_Color") ? mat.GetColor("_Color") : Color.white;
+            if (!allMats && Green(bc) < 0.5f) { info = $"{mat.name}: 텍스처 없고 초록 아님 → 그대로"; return null; }
+            if (sameAsGrass) foreach (var p in new[] { "_BaseColor", "_Color" }) if (dm.HasProperty(p)) dm.SetColor(p, GrassTex * mul);
             if (!sameAsGrass) foreach (var p in new[] { "_BaseColor", "_Color" }) if (dm.HasProperty(p)) dm.SetColor(p, T);
             EditorUtility.SetDirty(dm); info = $"{mat.name}: 색만"; return dm;
         }
         var px = Read(tex, out int w, out int h);
         var mf = r.GetComponent<MeshFilter>();
+        if (!allMats && px.Count(c => c.a > 0.4f && Green(c) > 0.5f) < px.Length * 0.01f)
+        { info = $"{mat.name}: 초록 부분 없음 → 그대로"; return null; }
         Vector3 m = MeanUsed(px, w, h, mf ? mf.sharedMesh : null);
         var o = new Color[px.Length];
         for (int i = 0; i < px.Length; i++)
@@ -150,6 +155,9 @@ public class EFDryTint : EditorWindow
             var y = YCC(c);
             float lift = Mathf.Clamp01((y.x - m.x) * 3f) * tip;
             var rr = RGB(new Vector3((y.x - m.x) * con + tg.x, (y.y - m.y) * kh + tg.y - lift * 0.5f, (y.z - m.z) * kh + tg.z + lift * 0.2f));
+            if (sameAsGrass) rr *= mul;                      // 풀 Healthy/Dry 곱하기를 텍스처에 구워 넣음 (줄기는 안 건드리게)
+            float wgt = allMats ? 1f : Green(c);
+            rr = Color.Lerp(c, rr, wgt);
             rr.a = c.a; o[i] = rr;
         }
         string texPath = $"{OutDir}/{Safe(tex.name)}_{Safe(mat.name)}_dry.png";
@@ -171,6 +179,8 @@ public class EFDryTint : EditorWindow
         return dm;
     }
 
+    static float Green(Color c) => Mathf.Clamp01((c.g - Mathf.Max(c.r, c.b) - 0.015f) / 0.06f);
+
     static Vector3 MeanUsed(Color[] px, int w, int h, Mesh mesh)
     {
         Vector3 s = Vector3.zero; float n = 0;
@@ -188,10 +198,10 @@ public class EFDryTint : EditorWindow
                     var u = uv[tri[i]] + (uv[tri[i + 1]] - uv[tri[i]]) * a + (uv[tri[i + 2]] - uv[tri[i]]) * b;
                     int x = Mathf.Clamp((int)(Mathf.Repeat(u.x, 1) * w), 0, w - 1), y = Mathf.Clamp((int)(Mathf.Repeat(u.y, 1) * h), 0, h - 1);
                     var c = px[y * w + x]; if (c.a < 0.4f) continue;
-                    s += YCC(c); n++;
+                    float gw = Green(c); s += YCC(c) * gw; n += gw;
                 }
         }
-        if (n < 50) { s = Vector3.zero; n = 0; foreach (var c in px) if (c.a >= 0.4f) { s += YCC(c); n++; } }
+        if (n < 50) { s = Vector3.zero; n = 0; foreach (var c in px) if (c.a >= 0.4f) { float gw = Green(c); s += YCC(c) * gw; n += gw; } }
         return n > 0 ? s / n : YCC(Color.gray);
     }
     static Color[] Read(Texture2D t, out int w, out int h)
