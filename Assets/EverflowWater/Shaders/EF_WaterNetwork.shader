@@ -14,6 +14,7 @@ Shader "EVERFLOW/Water/Continuous Network"
         _Foam("Foam tint",Color)=(.68,.85,.81,1)
         [HideInInspector] _SpringProfile("Spring shading and path length",Vector)=(0,0,0,0)
         [HideInInspector] _SpringContact("Wheel impact",Vector)=(0,0,0,0)
+        [Toggle] _UnifiedEastWater("East spring water",Float)=0
     }
     SubShader
     {
@@ -33,7 +34,7 @@ Shader "EVERFLOW/Water/Continuous Network"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             TEXTURE2D(_NormalMap); SAMPLER(sampler_NormalMap);
             CBUFFER_START(UnityPerMaterial)
-                float _WaterTime,_Wet,_Arrival,_Frozen,_WorldUV,_FoamAmount;
+                float _WaterTime,_Wet,_Arrival,_Frozen,_WorldUV,_FoamAmount,_UnifiedEastWater;
                 float4 _FlowOffset,_Tint,_Foam,_Impact0,_Impact1,_Impact2;
                 float4 _SpringProfile,_SpringContact;
             CBUFFER_END
@@ -98,6 +99,29 @@ Shader "EVERFLOW/Water/Continuous Network"
                 col+=sun.color*spec*.16*(1-_Frozen);
                 float foam=streak*lerp(min(.12,_FoamAmount)*lerp(1,.4,_WorldUV),.3,fall);
                 float ring=ImpactRing(i.ws,_Impact0,t)+ImpactRing(i.ws,_Impact1,t)+ImpactRing(i.ws,_Impact2,t);
+                if (_UnifiedEastWater > .5)
+                {
+                    float thickness = max(0, i.ws.y - ground.y);
+                    float shore = smoothstep(0, .16, thickness);
+                    float churn = smoothstep(.31, .68, _FoamAmount);
+                    float absorption = lerp(.57 + fall * .12 + churn * .21,
+                        lerp(.30, .88, smoothstep(.03, 1.2, thickness)), _WorldUV);
+                    float3 waterColor = lerp(_Tint.rgb * 1.22, _Tint.rgb * .58, absorption);
+                    float3 refracted = SampleSceneColor(clamp(screen + nm.xy * .006, .002, .998));
+                    float3 surface = lerp(refracted, waterColor, absorption) * lerp(.94, 1.08, a);
+                    float strands = smoothstep(.38, .79, noise(flow * float2(10, 2.4) + 1.9));
+                    float current = lerp(streak * (.12 + .23 * fall) + churn *
+                        (strands * (.075 + .15 * fall) + i.color.g * .33), streak * .09, _WorldUV);
+                    float contact = exp(-2.8 * distance(i.ws, _SpringContact.xyz)) * _SpringContact.w;
+                    float2 impactOffset = i.ws.xz - _Impact0.xz;
+                    float impactFoam = exp(-dot(impactOffset, impactOffset) * 1.65) *
+                        _Impact0.w * smoothstep(.35, .79, b) * .35 * _WorldUV;
+                    float foamMix = saturate(current + ring * .23 + contact * (.20 + .34 * b) + impactFoam);
+                    surface = lerp(surface, _Foam.rgb, foamMix);
+                    surface += sun.color * (fres * .018 + spec * .035);
+                    float alpha = i.color.a * lerp(lerp(.87, .96, churn), lerp(.32, .93, shore), _WorldUV);
+                    return half4(surface, saturate(alpha));
+                }
                 foam+=impact*(.38+.35*a)+ring*(1-fall)*.3;
                 col=lerp(col,_Foam.rgb,saturate(foam)*(1-_Frozen));
                 // Closed bodies absorb background light instead of exposing an empty cavity.

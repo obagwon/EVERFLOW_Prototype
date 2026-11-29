@@ -25,7 +25,7 @@ EditorBuildSettings:
     guid: 725e93de02584394984309a6a55f8c6f
   - enabled: 1
     path: Assets/Scenes/EVERFLOW_Map1123_puzzle_lkh.unity
-    guid: fd70e310a0cfd144c902a9d484febdc6
+    guid: 496999b3027e07e4bb97caa70657d175
   - enabled: 1
     path: Assets/Scenes/inside_fan.unity
     guid: fe8b21e40d93ac545b03ddb65702905a

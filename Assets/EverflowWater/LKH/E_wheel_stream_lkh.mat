@@ -32,12 +32,15 @@ Material:
     - _Arrival: 1
     - _FoamAmount: 0.24
     - _Frozen: 0
+    - _UnifiedEastWater: 1
     - _WaterTime: 0
     - _Wet: 1
     - _WorldUV: 0
     m_Colors:
     - _FlowOffset: {r: 0, g: 0, b: 0, a: 0}
     - _Foam: {r: 0.77, g: 0.92, b: 0.93, a: 1}
-    - _Tint: {r: 0.16, g: 0.48, b: 0.53, a: 1}
+    - _SpringContact: {r: 0, g: 0, b: 0, a: 0}
+    - _SpringProfile: {r: 0, g: 0, b: 0, a: 0}
+    - _Tint: {r: 0.16, g: 0.47, b: 0.48, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
