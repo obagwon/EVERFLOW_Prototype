@@ -1278,7 +1278,7 @@ MonoBehaviour:
   startButton: {fileID: 735874436}
   startLabel: {fileID: 247730188}
   versionLabel: {fileID: 1166014745}
-  gameplaySceneOverride: Assets/Scenes/EVERFLOW_Map1123_puzzle_lkh.unity
+  gameplaySceneOverride: Assets/Scenes/EVERFLOW_Map1123_puzzle_lkh_final.unity
   menuAudio: {fileID: 1325455075}
 --- !u!224 &1325455071
 RectTransform:
