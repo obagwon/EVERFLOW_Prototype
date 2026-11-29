@@ -28,12 +28,22 @@ namespace EverflowMap
         public float rotationToRock;
         [Min(.1f)] public float fillSeconds = 2.65f;
 
+        [Header("Cliff overflow")]
+        public Renderer cliffOverflow, cliffPool;
+        public Transform cliffBubble;
+        [Min(.1f)] public float cliffTravelSeconds = 1.7f;
+        [Min(0f)] public float cliffBubbleRise = 2.6f;
+        [Min(0f)] public float cliffPoolFillDepth;
+
         float elapsed, dryWaterHeight;
         bool released;
         Quaternion dryRotation;
         float dryContactHeight;
         Vector3[] dryLeaves;
         float flowTime, wheelSpeed;
+        float cliffTime;
+        float cliffPoolFullY;
+        Vector3 cliffBubbleOrigin, cliffBubbleSize;
 
         public bool IsFull => released && elapsed >= fillSeconds;
         internal bool CanUseLever => lever != null && lever.CanPress;
@@ -58,6 +68,18 @@ namespace EverflowMap
             for (int i = 0; i < pondLeaves.Length; i++) dryLeaves[i] = pondLeaves[i].position;
             spring.enabled = basin.enabled = false;
             if (tailrace != null) tailrace.enabled = false;
+            if (cliffOverflow != null) cliffOverflow.enabled = false;
+            if (cliffPool != null)
+            {
+                cliffPoolFullY = cliffPool.transform.position.y;
+                cliffPool.enabled = false;
+            }
+            if (cliffBubble != null)
+            {
+                cliffBubbleOrigin = cliffBubble.localPosition;
+                cliffBubbleSize = cliffBubble.localScale;
+                cliffBubble.gameObject.SetActive(false);
+            }
         }
 
         internal void Tick(EF1123World world, float delta)
@@ -84,7 +106,11 @@ namespace EverflowMap
                 tailrace.enabled = flowTime >= RaceStart;
                 if (flowTime < PondStart) return;
             }
-            if (IsFull) return;
+            if (IsFull)
+            {
+                TickCliffOverflow(delta);
+                return;
+            }
 
             elapsed = Mathf.Min(fillSeconds, elapsed + delta);
             float progress = Mathf.SmoothStep(0, 1, elapsed / fillSeconds);
@@ -101,8 +127,44 @@ namespace EverflowMap
                 pondLeaves[i].position = dryLeaves[i] + Vector3.up * rise;
         }
 
+        void TickCliffOverflow(float delta)
+        {
+            if (cliffOverflow == null) return;
+
+            cliffTime += delta;
+            cliffOverflow.enabled = true;
+            float poolTime = cliffTime - cliffTravelSeconds;
+            if (poolTime < 0f || cliffPool == null) return;
+
+            const float fillDuration = 1.15f;
+            float remainingRise = cliffPoolFillDepth * (1f - Mathf.SmoothStep(0f, 1f, poolTime / fillDuration));
+            if (!cliffPool.enabled || poolTime < fillDuration + delta)
+            {
+                var position = cliffPool.transform.position;
+                position.y = cliffPoolFullY - remainingRise;
+                cliffPool.transform.position = position;
+            }
+            cliffPool.enabled = true;
+            if (cliffBubble == null) return;
+
+            const float riseSeconds = 2.25f;
+            const float pauseSeconds = .45f;
+            float cycle = Mathf.Repeat(poolTime, riseSeconds + pauseSeconds);
+            bool rising = cycle < riseSeconds;
+            if (cliffBubble.gameObject.activeSelf != rising)
+                cliffBubble.gameObject.SetActive(rising);
+            if (!rising) return;
+
+            float progress = cycle / riseSeconds;
+            cliffBubble.localPosition = cliffBubbleOrigin + Vector3.up * (cliffBubbleRise * progress - remainingRise);
+            float emerge = Mathf.SmoothStep(.35f, 1f, progress / .25f);
+            float disappear = Mathf.SmoothStep(1f, .05f, (progress - .85f) / .15f);
+            cliffBubble.localScale = cliffBubbleSize * (emerge * disappear);
+        }
+
         internal float ArrivalFor(Renderer renderer, float existing)
         {
+            if (renderer == cliffOverflow) return Mathf.Clamp01(cliffTime / cliffTravelSeconds);
             if (lever == null) return existing;
             if (renderer == spring) return Mathf.Clamp01(flowTime / RaceStart);
             if (renderer == tailrace) return Mathf.Clamp01((flowTime - RaceStart) / RaceSeconds);

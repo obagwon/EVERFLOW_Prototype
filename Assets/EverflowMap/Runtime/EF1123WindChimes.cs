@@ -31,6 +31,10 @@ namespace EverflowMap
 
         bool AllRung => left.rung && right.rung && (third?.target == null || third.rung);
 
+        internal bool IsWindReceiver(EF1123Target target) =>
+            target != null && (target == left.target || target == right.target ||
+                target == third?.target || target == gateWindTarget);
+
         internal string CastBlock(EF1123Target target) =>
             target == gateWindTarget && !AllRung ? "종 세 개를 울려 풍차 날개를 완성하세요." : null;
 

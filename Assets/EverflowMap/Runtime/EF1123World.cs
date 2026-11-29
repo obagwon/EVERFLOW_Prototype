@@ -17,6 +17,7 @@ namespace EverflowMap
         public EF1123Motion returnExit;
         public GameObject revealOnCollect;
         public EF1123Motion requiredRewardMotion;
+        public Collider rewardLanding;
         [Min(.1f)] public float pickupRadius = 1.12f;
         [NonSerialized] public int stage;
         [NonSerialized] public bool collected;
@@ -38,6 +39,8 @@ namespace EverflowMap
         static readonly string[] AbilityLabels = {"BLOOM", "FREEZE", "FLOW"};
         static readonly KeyCode[] WindKeys = {KeyCode.W, KeyCode.D, KeyCode.S, KeyCode.A};
         static readonly Key[] WindArrows = {Key.UpArrow, Key.RightArrow, Key.DownArrow, Key.LeftArrow};
+        static readonly KeyCode[] CourseKeys =
+            {KeyCode.F1, KeyCode.F2, KeyCode.F3, KeyCode.F4, KeyCode.F5, KeyCode.F6};
         const float AimRangeScale = 2f;
         const float CastRange = 18f * AimRangeScale, RecallRange = 24f * AimRangeScale;
         const float WindAlignment = .707f, WindDuration = .85f, WindRange = 6f * AimRangeScale, WindOriginHeight = .55f;
@@ -80,6 +83,7 @@ namespace EverflowMap
         public Shader windArrowShader;
         public bool directModelCasting;
         public bool automaticRecovery = true;
+        public bool enableCourseShortcuts;
 
         public int Count => collectedStars.Count;
         public string CollectibleName => playUI == null ? "별" : "숨결 조각";
@@ -275,7 +279,8 @@ namespace EverflowMap
         void Update()
         {
             if (timeScaleBeforeGuide.HasValue || enteringWindmill || (Finished && playUI != null)) return;
-            if (playUI != null && playUI.HasControls && !Cinematic && EFMapInput.KeyDown(KeyCode.F1))
+            var controlsKey = enableCourseShortcuts ? KeyCode.F8 : KeyCode.F1;
+            if (playUI != null && playUI.HasControls && !Cinematic && EFMapInput.KeyDown(controlsKey))
             {
                 if (AbilityMode) LeaveAbility();
                 playUI.ToggleControls();
@@ -290,6 +295,7 @@ namespace EverflowMap
                 return;
             }
             if (paused) return;
+            if (enableCourseShortcuts && TryTravelToCourseStart()) return;
             if (!doorShot && EFMapInput.KeyDown(KeyCode.R)) { Retry(); return; }
             if (EFMapInput.KeyDown(KeyCode.C) && !AbilityMode && !Cinematic) player.cinemachineRig.ResetView(true);
             if (!player.Traversing && !Cinematic)
@@ -490,6 +496,7 @@ namespace EverflowMap
                 if (IsCurrentTarget(target)) Consider(target);
             if (nearby == null) return "근처에 반응할 장치가 없어요.";
             if (!CanCast(nearby, out string reason)) return reason;
+            if (IsChimeLane(nearby)) return "Esc로 나와 바람 표시 가까이 선 뒤 장치 쪽을 바라보세요.";
             return "Esc로 나와 " + (nearby.grabFirst ? "착지할 곳" : "장치") + " 쪽을 바라보세요.";
 
             void Consider(EF1123Target target)
@@ -547,16 +554,33 @@ namespace EverflowMap
 
         bool WindReachesLane(EF1123Target target, Vector3 direction)
         {
-            if (!player.Grounded || Vector3.Dot(direction, target.transform.forward) < WindAlignment) return false;
+            var forward = target.transform.forward;
+            if (!player.Grounded || Vector3.Dot(direction, forward) < WindAlignment) return false;
             Vector3 origin = player.transform.position + Vector3.up * WindOriginHeight;
             Vector3 offset = target.transform.position - origin;
-            float distance = Vector3.Dot(offset, direction);
             float horizontalTolerance = target.windLaneRadius * AimRangeScale;
+            if (IsChimeLane(target))
+            {
+                // The compass selects a direction. The blast still needs a clear path to the receiver.
+                Vector3 horizontal = Horizontal(offset);
+                float forwardDistance = Vector3.Dot(horizontal, forward);
+                float range = offset.magnitude;
+                return forwardDistance > 0f && range <= WindRange &&
+                    Mathf.Abs(offset.y) <= target.windLaneRadius + .35f &&
+                    (horizontal - forward * forwardDistance).sqrMagnitude <= horizontalTolerance * horizontalTolerance &&
+                    Vector3.Dot(direction, horizontal.normalized) >= WindAlignment &&
+                    !Physics.Raycast(origin, offset / range, range - .04f, WalkableMask, QueryTriggerInteraction.Ignore);
+            }
+
+            float distance = Vector3.Dot(offset, direction);
             return distance > 0 && distance <= WindRange &&
                 Mathf.Abs(offset.y) <= target.windLaneRadius &&
                 (Horizontal(offset) - direction * distance).sqrMagnitude <= horizontalTolerance * horizontalTolerance &&
                 !Physics.Raycast(origin, direction, Mathf.Max(0, distance - .04f), WalkableMask, QueryTriggerInteraction.Ignore);
         }
+
+        bool IsChimeLane(EF1123Target target) => target != null && target.windLaneRadius > 0f &&
+            windChimes != null && windChimes.IsWindReceiver(target);
 
         public void SendWind(int choice)
         {
@@ -565,6 +589,7 @@ namespace EverflowMap
             var direction = WindDirection(choice);
             var target = WindReceiver(choice);
             var origin = player.transform.position + Vector3.up * WindOriginHeight;
+            if (IsChimeLane(target)) direction = (target.transform.position - origin).normalized;
             float range = target != null && target.windLaneRadius > 0
                 ? Vector3.Dot(target.transform.position - origin, direction) : WindRange;
             float length = Physics.Raycast(origin, direction, out var wall, range,
@@ -594,6 +619,7 @@ namespace EverflowMap
 
         public bool CanCast(EF1123Target target, out string reason)
         {
+            bool chimeLane = ChoosingWind && IsChimeLane(target);
             bool pickModel = directModelCasting ||
                 (UsesModelAim && target.aimModels.Length > 0 && target.ability != LabAbility.Flow);
             Vector3? hitPoint = pickModel && target == Hovered ? hoverContact?.Point : null;
@@ -626,6 +652,8 @@ namespace EverflowMap
                 reason = interiorBlock;
             else if (target.grabFirst && held != target)
                 reason = "꽃씨 옆에서 E로 손잡이를 잡으세요.";
+            else if (chimeLane)
+                reason = null;
             else
             {
                 Vector3 from = player.transform.position + Vector3.up * .5f;
@@ -793,6 +821,27 @@ namespace EverflowMap
                     checkpoint = point;
         }
 
+        bool TryTravelToCourseStart()
+        {
+            if (Cinematic || interior != null || Finished || held != null || player.Traversing) return false;
+            for (int i = 0; i < Mathf.Min(courses.Length, CourseKeys.Length); i++)
+            {
+                if (!EFMapInput.KeyDown(CourseKeys[i])) continue;
+                var start = Array.Find(checkpoints, point => point.course == i && point.stage == 0 && point.surface);
+                if (start == null) return false;
+
+                LeaveAbility();
+                checkpoint = start;
+                recentSafeGround = null;
+                hazardTime = safeGroundTime = 0f;
+                player.transform.rotation = start.surface.rotation;
+                player.Teleport(start.surface.position + Vector3.up * 1.08f);
+                Report(courses[i].title + " · 시작 지점");
+                return true;
+            }
+            return false;
+        }
+
         bool InDeepWater()
         {
             Vector3 feet = FeetPosition();
@@ -825,6 +874,7 @@ namespace EverflowMap
                 if (!collectRewardsOnApproach && (course.stage != course.steps.Length ||
                     (course.requiredRewardMotion != null && !course.requiredRewardMotion.AtOpenPose))) continue;
                 if (!Near(course.starPosition, course.pickupRadius, 1.05f)) continue;
+                if (course.rewardLanding != null && !player.TrackGroundSupport(course.rewardLanding)) continue;
                 if (!collectedStars.Add(course.starId)) continue;
                 course.collected = true;
                 featherReward?.PlayPickup(course.star.position);
