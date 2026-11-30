@@ -6,10 +6,8 @@
 //   - 꽃 디테일(Paint Details 로 칠한 꽃): 전 상태에서는 칠을 보관함(EF_FlowerStash)으로 옮겨 숨김, 후 상태에서 그대로 다시 칠함
 //   - 풀 디테일(Paint Details 로 칠한 것): 마른 풀 ↔ 초록 풀 짝마다 교체 (+ 각자 Healthy/Dry 색). 칠한 자리·밀도는 그대로
 // 편집 중: Inspector 버튼으로 전/후 보기 (저장은 '전' 상태로!)
-// 플레이: 시작하면 '전' 상태로 시작 (끝나면 시작 전 지형 설정으로 되돌림) → 다른 스크립트에서 Restore() 부르면 '후' 상태
-//          (플레이를 끄면 지형 파일은 원래대로)
+// 플레이: 편집용 TerrainData의 복제본에서 '전' 상태와 '후' 상태를 전환
 using UnityEngine;
-using System.Linq;
 
 public class EFRestoreState : MonoBehaviour
 {
@@ -51,45 +49,55 @@ public class EFRestoreState : MonoBehaviour
     [Header("상태 (보기용)")]
     public bool restored;
 
-    // 플레이 중 바꾸는 건 "칸에 넣은 레이어"와 "풀·꽃 종류/색/크기" 뿐 → 지형 전체를 복사하지 않고
-    // 시작할 때 그 목록만 기억해 뒀다가 플레이가 끝나면 되돌림 (가볍고, 지형 파일도 안 바뀜)
-    readonly System.Collections.Generic.List<(TerrainData td, TerrainLayer[] layers, DetailPrototype[] protos)> saved
-        = new System.Collections.Generic.List<(TerrainData, TerrainLayer[], DetailPrototype[])>();
+    readonly System.Collections.Generic.Dictionary<TerrainData, TerrainData> terrainCopies = new();
+    readonly System.Collections.Generic.List<(Terrain terrain, TerrainCollider collider, TerrainData original)> terrainBindings = new();
+    EFFlowerStash runtimeStash;
 
-    bool startRestored;
     void Start()
     {
-        startRestored = restored;
+        if (stash != null)
+        {
+            runtimeStash = Instantiate(stash);
+            runtimeStash.hideFlags = HideFlags.DontSave;
+        }
         foreach (var t in AllTerrains())
         {
-            var td = t.terrainData; if (!td) continue;
-            saved.Add((td, (TerrainLayer[])td.terrainLayers.Clone(), td.detailPrototypes.Select(Copy).ToArray()));
+            var original = t.terrainData;
+            if (!original || t.gameObject.scene != gameObject.scene) continue;
+            if (!terrainCopies.TryGetValue(original, out var copy))
+            {
+                copy = Instantiate(original);
+                copy.hideFlags = HideFlags.DontSave;
+                terrainCopies.Add(original, copy);
+            }
+            var collider = t.GetComponent<TerrainCollider>();
+            if (collider != null && collider.terrainData != original) collider = null;
+            terrainBindings.Add((t, collider, original));
+            t.terrainData = copy;
+            if (collider != null) collider.terrainData = copy;
         }
         Apply(false);
     }
 
     void OnDestroy()
     {
-        if (!Application.isPlaying) return;
-        foreach (var (td, layers, protos) in saved)
+        if (terrainBindings.Count == 0 && runtimeStash == null) return;
+        foreach (var (terrain, collider, original) in terrainBindings)
         {
-            if (!td) continue;
-            td.terrainLayers = layers;
-            td.detailPrototypes = protos; td.RefreshPrototypes();
+            if (terrain != null) terrain.terrainData = original;
+            if (collider != null) collider.terrainData = original;
         }
-        saved.Clear();
-        if (stash) foreach (var t in AllTerrains()) if (t.terrainData) ApplyFlowers(t.terrainData, startRestored);   // 꽃 칠도 플레이 전 상태로
+        foreach (var copy in terrainCopies.Values) ReleaseCopy(copy);
+        ReleaseCopy(runtimeCopy);
+        ReleaseCopy(runtimeStash);
     }
 
-    static DetailPrototype Copy(DetailPrototype p) => new DetailPrototype
+    static void ReleaseCopy(Object copy)
     {
-        prototype = p.prototype, prototypeTexture = p.prototypeTexture, usePrototypeMesh = p.usePrototypeMesh,
-        renderMode = p.renderMode, useInstancing = p.useInstancing, minWidth = p.minWidth, maxWidth = p.maxWidth,
-        minHeight = p.minHeight, maxHeight = p.maxHeight, noiseSpread = p.noiseSpread, noiseSeed = p.noiseSeed,
-        healthyColor = p.healthyColor, dryColor = p.dryColor, alignToGround = p.alignToGround,
-        positionJitter = p.positionJitter, holeEdgePadding = p.holeEdgePadding, density = p.density,
-        useDensityScaling = p.useDensityScaling, targetCoverage = p.targetCoverage
-    };
+        if (copy == null) return;
+        if (Application.isPlaying) Destroy(copy);
+        else DestroyImmediate(copy);
+    }
 
     // 지형이 여러 조각(타일)이면 전부
     public static Terrain[] AllTerrains() => FindObjectsByType<Terrain>(FindObjectsInactive.Include, FindObjectsSortMode.None);
@@ -108,6 +116,8 @@ public class EFRestoreState : MonoBehaviour
         foreach (var t in AllTerrains())
         {
             var td = t.terrainData; if (!td) continue;
+            var original = Application.isPlaying ? terrainBindings.Find(binding => binding.terrain == t).original : td;
+            if (!original) continue;
             var ls = td.terrainLayers;
             // 회복 바닥이 이미 다른 칸에 있는 레이어(예: 원래 초록 풀)면 같은 레이어를 두 칸에 못 넣으니 복사본
             if (rl && dryLayer && System.Array.IndexOf(ls, dryLayer) >= 0 && System.Array.IndexOf(ls, rl) >= 0)
@@ -124,11 +134,11 @@ public class EFRestoreState : MonoBehaviour
             }
             var want = after ? rl : dryLayer;
             if (from >= 0 && want) { ls[from] = want; td.terrainLayers = ls; }
-            ApplyDetails(td, after);
+            ApplyDetails(td, original, after);
         }
     }
 
-    void ApplyDetails(TerrainData td, bool after)
+    void ApplyDetails(TerrainData td, TerrainData original, bool after)
     {
         var ps = td.detailPrototypes; bool ch = false;
         foreach (var g in grass ?? new GrassPair[0])
@@ -144,13 +154,14 @@ public class EFRestoreState : MonoBehaviour
                 }
         }
         if (ch) { td.detailPrototypes = ps; td.RefreshPrototypes(); }
-        ApplyFlowers(td, after);
+        ApplyFlowers(td, original, after);
     }
 
     // 꽃: 크기를 0 으로 줄이면 Unity 가 메모리를 한없이 잡다가 꺼짐 → 칠한 데이터를 보관함으로 옮기는 방식
-    void ApplyFlowers(TerrainData td, bool after)
+    void ApplyFlowers(TerrainData td, TerrainData original, bool after)
     {
-        if (!stash || flowerDetails == null) return;
+        var flowerStash = Application.isPlaying ? runtimeStash : stash;
+        if (!flowerStash || flowerDetails == null) return;
         var ps = td.detailPrototypes; int w = td.detailWidth, h = td.detailHeight;
         foreach (var f in flowerDetails)
         {
@@ -163,12 +174,12 @@ public class EFRestoreState : MonoBehaviour
                 var cur = td.GetDetailLayer(0, 0, w, h, i);
                 if (after)
                 {
-                    var map = stash.Load(td, key, w, h);
+                    var map = flowerStash.Load(original, key, w, h);
                     if (map != null) td.SetDetailLayer(0, 0, i, map);
                 }
                 else
                 {
-                    stash.Save(td, key, cur);                 // 칠한 게 있을 때만 저장
+                    flowerStash.Save(original, key, cur);
                     td.SetDetailLayer(0, 0, i, new int[h, w]);
                 }
             }

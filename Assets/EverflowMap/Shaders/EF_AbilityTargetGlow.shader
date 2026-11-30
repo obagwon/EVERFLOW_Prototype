@@ -4,6 +4,7 @@ Shader "EVERFLOW/Ability Target Glow"
     {
         _GlowColor("Ability color",Color)=(.59,1,.25,1)
         _Strength("Strength",Float)=.5
+        _FaceGlow("Surface fill",Range(0,1))=.07
         _Pulse("Pulse",Float)=1
         [HideInInspector] _WaveProgress("Wave progress",Float)=-1
         [HideInInspector] _WaveOrigin("Wave origin and inverse radius",Vector)=(0,0,0,1)
@@ -26,7 +27,7 @@ Shader "EVERFLOW/Ability Target Glow"
             CBUFFER_START(UnityPerMaterial)
                 float4 _GlowColor;
                 float4 _WaveOrigin;
-                float _Strength,_Pulse,_WaveProgress;
+                float _Strength,_Pulse,_WaveProgress,_FaceGlow;
             CBUFFER_END
             struct A {float4 positionOS:POSITION;float3 normalOS:NORMAL;};
             struct V {float4 positionCS:SV_POSITION;float3 world:TEXCOORD0;float3 normal:TEXCOORD1;};
@@ -34,7 +35,7 @@ Shader "EVERFLOW/Ability Target Glow"
             half4 frag(V i):SV_Target
             {
                 float rim=pow(1-saturate(abs(dot(normalize(i.normal),SafeNormalize(GetWorldSpaceViewDir(i.world))))),2);
-                float alpha = (.07 + rim * .74) * _Strength * _Pulse;
+                float alpha = saturate(_FaceGlow + rim * .74) * _Strength * _Pulse;
                 if (_WaveProgress >= 0)
                 {
                     float distance01 = distance(i.world, _WaveOrigin.xyz) * _WaveOrigin.w;

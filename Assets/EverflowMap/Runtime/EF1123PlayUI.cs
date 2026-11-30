@@ -113,7 +113,7 @@ namespace EverflowMap
             abilityGuide?.Tick();
             gameHUD.SetActive(!paused && !finished && !overlook && !(abilityGuide?.IsOpen ?? false));
             pauseMenu.SetActive(showPause);
-            ending.SetActive(overlook || finished);
+            ending.SetActive(finished);
             if (restoration) endingTitle.gameObject.SetActive(finished);
             cinematicBars.SetActive(world.Cinematic && !paused && !finished && !overlook);
             if (showPause && !previousPause)

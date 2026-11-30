@@ -8,6 +8,7 @@ namespace EverflowMap
         public EF1123World world;
         public EFRestoreState restoration;
         public Transform sails, overlook;
+        [SerializeField] Transform overlookEnd;
         public Transform[] blossoms;
         public ParticleSystem meadowWind;
         const float Duration = 5f;
@@ -43,6 +44,13 @@ namespace EverflowMap
             if (!Playing || !showingOverlook) return;
 
             elapsed += Time.deltaTime;
+            if (overlookEnd != null)
+            {
+                float travel = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / Duration));
+                world.effects.MoveCutaway(
+                    Vector3.Lerp(overlook.position, overlookEnd.position, travel),
+                    Quaternion.Slerp(overlook.rotation, overlookEnd.rotation, travel));
+            }
             for (int i = 0; i < blossoms.Length; ++i)
             {
                 float t = Mathf.Clamp01((elapsed - .5f - .75f * i / blossoms.Length) / 1.4f);

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using EverflowPuzzleLab;
 using Unity.Cinemachine;
 using UnityEngine;
@@ -79,7 +80,10 @@ namespace EverflowMap
             properties = new MaterialPropertyBlock();
             foreach (var device in devices)
                 if (device.target != null) bindings[device.target] = device;
-            foreach (var target in world.GetComponentsInChildren<EF1123Target>(true))
+            var targets = world.UsesModelAim
+                ? world.tutorials.Concat(world.optionalTargets).Concat(world.courses.SelectMany(course => course.steps))
+                : world.GetComponentsInChildren<EF1123Target>(true);
+            foreach (var target in targets)
             {
                 if (world.UsesModelAim)
                     foreach (var model in target.aimModels) AddSurface(target, model);
@@ -237,6 +241,11 @@ namespace EverflowMap
         internal void ShowCutaway(Transform pose, float seconds, Action onStart = null, Action onFinish = null)
             => ScheduleCutaway(new CutawayShot(pose, seconds, onStart: onStart, onFinish: onFinish));
 
+        internal void MoveCutaway(Vector3 position, Quaternion rotation)
+        {
+            if (cutaway != null) cutaway.transform.SetPositionAndRotation(position, rotation);
+        }
+
         internal void WindmillSparks(Vector3 point, int count) => Emit(point, Colors[(int)LabAbility.Flow], count);
 
         internal void ShowDoorOpening(Transform pose, params EF1123Motion[] doors)
@@ -345,17 +354,22 @@ namespace EverflowMap
             {
                 var platform = surface.target.timedPlatform;
                 bool valid = world.AbilityMode && (platform == null || platform.IsAligned) && world.CanCast(surface.target, out _);
+                bool ventReady = !world.AbilityMode && !world.Paused && !world.Cinematic &&
+                    world.interior != null && surface.target == world.interior.ventTarget &&
+                    world.CanCast(surface.target, LabAbility.Freeze, out _);
                 float progress = (effectTime - surface.impactTime) / .62f;
                 bool impact = !world.AbilityMode && progress < 1;
                 var renderer = surface.overlay;
-                renderer.enabled = surface.source.enabled && surface.source.gameObject.activeInHierarchy && (valid || impact);
+                renderer.enabled = surface.source.enabled && surface.source.gameObject.activeInHierarchy && (valid || ventReady || impact);
                 if (!renderer.enabled) continue;
                 if (valid) HighlightCount++;
                 bool focused = surface.target == world.Hovered || surface.target == world.PendingFlow;
+                bool highlightAbility = (valid || ventReady) && surface.target.ability != LabAbility.Flow;
                 properties.Clear();
                 properties.SetColor("_GlowColor", Colors[(int)surface.target.ability]);
+                properties.SetFloat("_FaceGlow", highlightAbility ? .34f : .07f);
                 properties.SetFloat("_Strength", impact || focused ? 1 : .72f);
-                properties.SetFloat("_Pulse", valid ? .94f + .06f * Mathf.Sin(Time.unscaledTime * 3) : 1);
+                properties.SetFloat("_Pulse", valid || ventReady ? .94f + .06f * Mathf.Sin(Time.unscaledTime * 3) : 1);
                 properties.SetFloat("_WaveProgress", impact ? progress : -1);
                 if (impact)
                 {

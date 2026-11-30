@@ -76,6 +76,8 @@ namespace EverflowMap
         public Material windTrailMaterial;
         public EFV2FallRecovery fallRecovery;
         public Bounds[] fallZones;
+        [SerializeField] Transform oceanSurface;
+        [SerializeField] BoxCollider windmillEntrance;
         public Vector3 finishCenter;
         public EF1123PlayUI playUI;
         public EF1123Effects effects;
@@ -287,7 +289,6 @@ namespace EverflowMap
         {
             if (windmillEpilogue == null || !CompletionBlocksInput) return;
             exploringRestoredMap = true;
-            checkpoint = null;
             recentSafeGround = null;
             hazardTime = safeGroundTime = 0f;
             player.transform.rotation = startingPose.rotation;
@@ -329,7 +330,8 @@ namespace EverflowMap
             float dt = Time.deltaTime;
             if (interior != null)
             {
-                interior.Tick(dt);
+                var freeze = slots[(int)LabAbility.Freeze];
+                interior.Tick(dt, freeze.phase == EFV2OrbPhase.Flying && freeze.target == interior.ventTarget);
                 if (!isActiveAndEnabled || Finished) return;
             }
             motionTime += dt;
@@ -361,12 +363,19 @@ namespace EverflowMap
                 player.FollowSupportDuringCutaway();
                 return;
             }
+            if (oceanSurface != null && oceanSurface.gameObject.activeInHierarchy &&
+                !player.Traversing && !player.Grounded && player.VerticalSpeed <= 0f &&
+                FeetPosition().y <= oceanSurface.position.y)
+            {
+                RecoverFromFall(oceanFall: true);
+                return;
+            }
             if (automaticRecovery && UpdateRecovery(dt)) return;
             UpdateStations();
             if (interior != null || (windmillEpilogue != null && windmillEpilogue.Playing)) return;
             UpdateRewards();
             if (Cinematic) return;
-            if (!Finished && Count == courses.Length && Near(finishCenter, 1.35f, 1.5f))
+            if (!Finished && Count == courses.Length && AtWindmillEntrance())
             {
                 if (!string.IsNullOrEmpty(windmillInteriorScene))
                 {
@@ -641,7 +650,9 @@ namespace EverflowMap
 
         bool IsOptional(EF1123Target target) => Array.IndexOf(optionalTargets, target) >= 0;
 
-        public bool CanCast(EF1123Target target, out string reason)
+        public bool CanCast(EF1123Target target, out string reason) => CanCast(target, Selected, out reason);
+
+        internal bool CanCast(EF1123Target target, LabAbility ability, out string reason)
         {
             bool chimeLane = ChoosingWind && IsChimeLane(target);
             bool pickModel = directModelCasting ||
@@ -649,7 +660,7 @@ namespace EverflowMap
             Vector3? hitPoint = pickModel && target == Hovered ? hoverContact?.Point : null;
             string interiorBlock = interior?.CastBlock(target);
             string chimeBlock = windChimes?.CastBlock(target);
-            if (target.ability != Selected)
+            if (target.ability != ability)
                 reason = AbilityLabels[(int)target.ability] + " 대상입니다.";
             else if (grabGliderByProximity && target == flowerTarget)
                 reason = held == target ? null : "꽃씨 가까이에서 E를 눌러 잡으세요.";
@@ -931,6 +942,13 @@ namespace EverflowMap
             return Mathf.Abs(diff.y) <= height && diff.x*diff.x + diff.z*diff.z <= radius*radius;
         }
 
+        bool AtWindmillEntrance()
+        {
+            if (windmillEntrance == null) return Near(finishCenter, 1.35f, 1.5f);
+            var local = windmillEntrance.transform.InverseTransformPoint(player.transform.position);
+            return new Bounds(windmillEntrance.center, windmillEntrance.size).Contains(local);
+        }
+
         void StartWind(Vector3 origin, Vector3 axis, float length)
         {
             windOrigin = origin;
@@ -1004,15 +1022,15 @@ namespace EverflowMap
                 floor.normal.y > .60f && floor.collider.GetComponentInParent<EF1123Motion>() == null;
         }
 
-        void RecoverFromFall()
+        void RecoverFromFall(bool oceanFall = false)
         {
             effects?.Fall();
-            ReturnToSafety(true);
+            ReturnToSafety(true, oceanFall);
         }
 
         public void Retry() => ReturnToSafety(false);
 
-        void ReturnToSafety(bool automatic)
+        void ReturnToSafety(bool automatic, bool oceanFall = false)
         {
             if (CompletionBlocksInput) return;
             RetryCount++;
@@ -1021,7 +1039,8 @@ namespace EverflowMap
             paused = false;
             effects?.CancelCue();
             foreach (var slot in slots) slot.Recall();
-            if (interior == null && checkpoint != null && checkpoint.resetFerry && !courses[3].collected && courses[3].stage == 1)
+            if (!oceanFall && interior == null && checkpoint != null && checkpoint.resetFerry &&
+                !courses[3].collected && courses[3].stage == 1)
             {
                 var ferry = courses[3].steps[0];
                 foreach (var m in ferry.motions) m.ResetPose();
@@ -1030,7 +1049,7 @@ namespace EverflowMap
                 courses[3].stage = 0;
             }
             LeaveAbility();
-            var returnPose = automatic ? recentSafeGround ?? startingPose : startingPose;
+            var returnPose = automatic && !oceanFall ? recentSafeGround ?? startingPose : startingPose;
             if (checkpoint != null)
             {
                 var surface = checkpoint.surface;
