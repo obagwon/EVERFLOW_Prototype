@@ -38234,9 +38234,6 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 01f6bea7ab4ae12419ade8deb453856a, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1981087477}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 01f6bea7ab4ae12419ade8deb453856a, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 1981087476}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 01f6bea7ab4ae12419ade8deb453856a, type: 3}
       insertIndex: -1
@@ -74404,9 +74401,6 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 01f6bea7ab4ae12419ade8deb453856a, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1812941049}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 01f6bea7ab4ae12419ade8deb453856a, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 1812941048}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 01f6bea7ab4ae12419ade8deb453856a, type: 3}
       insertIndex: -1
@@ -74439,22 +74433,6 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -3662291826531408121, guid: 01f6bea7ab4ae12419ade8deb453856a, type: 3}
---- !u!114 &1812941049
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 253372384}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ecdb0442f4959b94080472264a180104, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EverflowMap.EFBloomTint
-  source: {fileID: 0}
-  withered: {r: 0.56, g: 0.5, b: 0.34, a: 1}
-  grown: {r: 1, g: 1, b: 1, a: 1}
-  seconds: 1.6
 --- !u!114 &1812941050
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -83252,9 +83230,6 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 01f6bea7ab4ae12419ade8deb453856a, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1912545077}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 01f6bea7ab4ae12419ade8deb453856a, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 1912545076}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 01f6bea7ab4ae12419ade8deb453856a, type: 3}
       insertIndex: -1
@@ -83287,22 +83262,6 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -3662291826531408121, guid: 01f6bea7ab4ae12419ade8deb453856a, type: 3}
---- !u!114 &1912545077
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 882977912}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ecdb0442f4959b94080472264a180104, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EverflowMap.EFBloomTint
-  source: {fileID: 0}
-  withered: {r: 0.56, g: 0.5, b: 0.34, a: 1}
-  grown: {r: 1, g: 1, b: 1, a: 1}
-  seconds: 1.6
 --- !u!114 &1912545078
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -90917,22 +90876,6 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -3662291826531408121, guid: 01f6bea7ab4ae12419ade8deb453856a, type: 3}
---- !u!114 &1981087477
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1981087473}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ecdb0442f4959b94080472264a180104, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EverflowMap.EFBloomTint
-  source: {fileID: 0}
-  withered: {r: 0.56, g: 0.5, b: 0.34, a: 1}
-  grown: {r: 1, g: 1, b: 1, a: 1}
-  seconds: 1.6
 --- !u!114 &1981087478
 MonoBehaviour:
   m_ObjectHideFlags: 0

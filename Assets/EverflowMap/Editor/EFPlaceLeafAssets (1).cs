@@ -25,11 +25,9 @@ namespace EverflowMap.EditorTools
             var log = new List<string>();
             try
             {
-                // B: 떠 있는 연잎 3장 (발판)
-                // 물이 차기 전엔 마른 호수 바닥에 붙은 칙칙한 색 → 물과 함께 떠오르며 생기 있는 색
+                // B: 물이 차오르는 동안 연잎 발판은 기존 재질 색을 유지한다.
                 foreach (var t in All("Floating leaf 1", "Floating leaf 2", "Floating leaf 3"))
-                    Tint(Fit(t, "EF_Lotus", log, topAlign: true, hideAlso: Near(t, "Leaf mesh")), t.parent,
-                         new Color(0.52f, 0.5f, 0.36f), 2.2f);
+                    Fit(t, "EF_Lotus", log, topAlign: true, hideAlso: Near(t, "Leaf mesh"));
 
                 // B: 잎 물받이 (BLOOM 으로 커짐 → 시든 색에서 초록)
                 foreach (var t in All("Catchment leaf"))
