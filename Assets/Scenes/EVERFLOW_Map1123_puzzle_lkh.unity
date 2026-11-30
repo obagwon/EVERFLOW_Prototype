@@ -583,7 +583,6 @@ GameObject:
   - component: {fileID: 17702862}
   - component: {fileID: 17702864}
   - component: {fileID: 17702863}
-  - component: {fileID: 17702865}
   m_Layer: 0
   m_Name: Wall_1_1A mesh
   m_TagString: Untagged
@@ -662,22 +661,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 17702861}
-  m_Mesh: {fileID: 4300000, guid: ff952880d17a7f64f97b330decfc75b9, type: 2}
---- !u!114 &17702865
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 17702861}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cc55b7ef21c09064d9ffec4ab84fb6a0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EFRetileBackup
-  originalMesh: {fileID: 4300000, guid: 850634e5a4d3ff24b839743624c20041, type: 2}
-  originalMaterials:
-  - {fileID: 2100000, guid: d57212d80a4b4a340afc953d8e5bb324, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 850634e5a4d3ff24b839743624c20041, type: 2}
 --- !u!1 &21269397
 GameObject:
   m_ObjectHideFlags: 0
@@ -1382,7 +1366,7 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 3b4412fa03726ea40be3b9798a0f4227, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 7805f02cde847fa488989988fbc3d7eb, type: 2}
+      objectReference: {fileID: 2100000, guid: 6e55a13519423e04089b7929636b6db0, type: 2}
     - target: {fileID: 919132149155446097, guid: 3b4412fa03726ea40be3b9798a0f4227, type: 3}
       propertyPath: m_Name
       value: EF_LotusBig.001 (1)
@@ -4892,7 +4876,6 @@ GameObject:
   - component: {fileID: 145904535}
   - component: {fileID: 145904537}
   - component: {fileID: 145904536}
-  - component: {fileID: 145904538}
   m_Layer: 0
   m_Name: Stone_0.6x2.7x2.3
   m_TagString: Untagged
@@ -4971,22 +4954,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 145904534}
-  m_Mesh: {fileID: 4300000, guid: 3043a0b7aaad90047a76a12d347c8c88, type: 2}
---- !u!114 &145904538
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 145904534}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cc55b7ef21c09064d9ffec4ab84fb6a0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EFRetileBackup
-  originalMesh: {fileID: 4300000, guid: 850634e5a4d3ff24b839743624c20041, type: 2}
-  originalMaterials:
-  - {fileID: 2100000, guid: d57212d80a4b4a340afc953d8e5bb324, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 850634e5a4d3ff24b839743624c20041, type: 2}
 --- !u!1001 &147539977
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6672,7 +6640,7 @@ MonoBehaviour:
   - prefab: {fileID: 7537165645186567766, guid: 0b6bd30c5d303194db3c59feae69ab39, type: 3}
     texture: {fileID: 0}
   stash: {fileID: 11400000, guid: ccb2de84fc62827419bca41ab2b02f7d, type: 2}
-  restored: 1
+  restored: 0
 --- !u!4 &202483299
 Transform:
   m_ObjectHideFlags: 0
@@ -7851,7 +7819,7 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 3b4412fa03726ea40be3b9798a0f4227, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 7805f02cde847fa488989988fbc3d7eb, type: 2}
+      objectReference: {fileID: 2100000, guid: 6e55a13519423e04089b7929636b6db0, type: 2}
     - target: {fileID: 919132149155446097, guid: 3b4412fa03726ea40be3b9798a0f4227, type: 3}
       propertyPath: m_Name
       value: EF_LotusBig.001 (4)
@@ -9784,7 +9752,7 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 3b4412fa03726ea40be3b9798a0f4227, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 7805f02cde847fa488989988fbc3d7eb, type: 2}
+      objectReference: {fileID: 2100000, guid: 6e55a13519423e04089b7929636b6db0, type: 2}
     - target: {fileID: 919132149155446097, guid: 3b4412fa03726ea40be3b9798a0f4227, type: 3}
       propertyPath: m_Name
       value: EF_LotusBig.001 (3)
@@ -12410,7 +12378,7 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 3b4412fa03726ea40be3b9798a0f4227, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 7805f02cde847fa488989988fbc3d7eb, type: 2}
+      objectReference: {fileID: 2100000, guid: 6e55a13519423e04089b7929636b6db0, type: 2}
     - target: {fileID: 919132149155446097, guid: 3b4412fa03726ea40be3b9798a0f4227, type: 3}
       propertyPath: m_Name
       value: EF_LotusBig.001
@@ -14495,7 +14463,7 @@ PrefabInstance:
     - target: {fileID: 23022118052378270, guid: deb3021f729059242af2e33c46ab5dfb, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: f0fc4479c6cf20c41a330110c6260929, type: 2}
+      objectReference: {fileID: 2100000, guid: 0da691c01b9fe8f43834fda139770960, type: 2}
     - target: {fileID: 136959601599780902, guid: deb3021f729059242af2e33c46ab5dfb, type: 3}
       propertyPath: m_Enabled
       value: 0
@@ -24013,7 +23981,6 @@ GameObject:
   - component: {fileID: 692699530}
   - component: {fileID: 692699532}
   - component: {fileID: 692699531}
-  - component: {fileID: 692699533}
   m_Layer: 0
   m_Name: Stone_0.6x2.7x2.3
   m_TagString: Untagged
@@ -24092,22 +24059,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 692699529}
-  m_Mesh: {fileID: 4300000, guid: 51de3dbacf186344a8e257450b0db5ad, type: 2}
---- !u!114 &692699533
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 692699529}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cc55b7ef21c09064d9ffec4ab84fb6a0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EFRetileBackup
-  originalMesh: {fileID: 4300000, guid: 850634e5a4d3ff24b839743624c20041, type: 2}
-  originalMaterials:
-  - {fileID: 2100000, guid: d57212d80a4b4a340afc953d8e5bb324, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 850634e5a4d3ff24b839743624c20041, type: 2}
 --- !u!1 &693950718
 GameObject:
   m_ObjectHideFlags: 0
@@ -26027,7 +25979,6 @@ GameObject:
   - component: {fileID: 745396297}
   - component: {fileID: 745396299}
   - component: {fileID: 745396298}
-  - component: {fileID: 745396300}
   m_Layer: 0
   m_Name: Stone_9.2x2.7x0.6
   m_TagString: Untagged
@@ -26106,22 +26057,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 745396296}
-  m_Mesh: {fileID: 4300000, guid: 14bddf9fc1011584d893943185e7a377, type: 2}
---- !u!114 &745396300
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 745396296}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cc55b7ef21c09064d9ffec4ab84fb6a0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EFRetileBackup
-  originalMesh: {fileID: 4300000, guid: 694d54de11ea06a4d9cc306982fbc7a0, type: 2}
-  originalMaterials:
-  - {fileID: 2100000, guid: d57212d80a4b4a340afc953d8e5bb324, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 694d54de11ea06a4d9cc306982fbc7a0, type: 2}
 --- !u!114 &747406694
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -28638,7 +28574,6 @@ GameObject:
   - component: {fileID: 833260525}
   - component: {fileID: 833260527}
   - component: {fileID: 833260526}
-  - component: {fileID: 833260528}
   m_Layer: 0
   m_Name: Stone_9.2x2.7x0.6
   m_TagString: Untagged
@@ -28717,22 +28652,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 833260524}
-  m_Mesh: {fileID: 4300000, guid: abd4f307419d2e045bb67e0a94a8d0a8, type: 2}
---- !u!114 &833260528
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 833260524}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cc55b7ef21c09064d9ffec4ab84fb6a0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EFRetileBackup
-  originalMesh: {fileID: 4300000, guid: 694d54de11ea06a4d9cc306982fbc7a0, type: 2}
-  originalMaterials:
-  - {fileID: 2100000, guid: d57212d80a4b4a340afc953d8e5bb324, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 694d54de11ea06a4d9cc306982fbc7a0, type: 2}
 --- !u!1 &833494422
 GameObject:
   m_ObjectHideFlags: 0
@@ -37869,7 +37789,6 @@ GameObject:
   - component: {fileID: 1061019682}
   - component: {fileID: 1061019684}
   - component: {fileID: 1061019683}
-  - component: {fileID: 1061019685}
   m_Layer: 0
   m_Name: Wall_1_1A mesh
   m_TagString: Untagged
@@ -37948,22 +37867,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1061019681}
-  m_Mesh: {fileID: 4300000, guid: f8899432ea1b00647978dc3749a3d7a4, type: 2}
---- !u!114 &1061019685
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1061019681}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cc55b7ef21c09064d9ffec4ab84fb6a0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EFRetileBackup
-  originalMesh: {fileID: 4300000, guid: 694d54de11ea06a4d9cc306982fbc7a0, type: 2}
-  originalMaterials:
-  - {fileID: 2100000, guid: d57212d80a4b4a340afc953d8e5bb324, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 694d54de11ea06a4d9cc306982fbc7a0, type: 2}
 --- !u!1 &1061617012
 GameObject:
   m_ObjectHideFlags: 0
@@ -38862,7 +38766,7 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 01f6bea7ab4ae12419ade8deb453856a, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 7805f02cde847fa488989988fbc3d7eb, type: 2}
+      objectReference: {fileID: 2100000, guid: 6e55a13519423e04089b7929636b6db0, type: 2}
     - target: {fileID: 919132149155446097, guid: 01f6bea7ab4ae12419ade8deb453856a, type: 3}
       propertyPath: m_Name
       value: Leaf_Asset_Floating leaf 3_4
@@ -39262,7 +39166,6 @@ GameObject:
   - component: {fileID: 1087644206}
   - component: {fileID: 1087644208}
   - component: {fileID: 1087644207}
-  - component: {fileID: 1087644209}
   m_Layer: 0
   m_Name: Wall_1_1A mesh
   m_TagString: Untagged
@@ -39341,22 +39244,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1087644205}
-  m_Mesh: {fileID: 4300000, guid: 589228e8af0f9d949b58fba1241728a5, type: 2}
---- !u!114 &1087644209
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1087644205}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cc55b7ef21c09064d9ffec4ab84fb6a0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EFRetileBackup
-  originalMesh: {fileID: 4300000, guid: 850634e5a4d3ff24b839743624c20041, type: 2}
-  originalMaterials:
-  - {fileID: 2100000, guid: d57212d80a4b4a340afc953d8e5bb324, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 850634e5a4d3ff24b839743624c20041, type: 2}
 --- !u!1 &1087780563
 GameObject:
   m_ObjectHideFlags: 0
@@ -40458,7 +40346,6 @@ GameObject:
   - component: {fileID: 1113107707}
   - component: {fileID: 1113107709}
   - component: {fileID: 1113107708}
-  - component: {fileID: 1113107710}
   m_Layer: 0
   m_Name: Wall_1_1A mesh
   m_TagString: Untagged
@@ -40537,22 +40424,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1113107706}
-  m_Mesh: {fileID: 4300000, guid: a0b5e21e7eae2e54598b9dca010f51e0, type: 2}
---- !u!114 &1113107710
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1113107706}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cc55b7ef21c09064d9ffec4ab84fb6a0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EFRetileBackup
-  originalMesh: {fileID: 4300000, guid: 694d54de11ea06a4d9cc306982fbc7a0, type: 2}
-  originalMaterials:
-  - {fileID: 2100000, guid: d57212d80a4b4a340afc953d8e5bb324, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 694d54de11ea06a4d9cc306982fbc7a0, type: 2}
 --- !u!1 &1113809441
 GameObject:
   m_ObjectHideFlags: 0
@@ -43617,7 +43489,6 @@ GameObject:
   - component: {fileID: 1202951053}
   - component: {fileID: 1202951055}
   - component: {fileID: 1202951054}
-  - component: {fileID: 1202951056}
   m_Layer: 0
   m_Name: Stone_9.2x2.7x0.6
   m_TagString: Untagged
@@ -43696,22 +43567,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1202951052}
-  m_Mesh: {fileID: 4300000, guid: ca55f9f296ece46469328db444c25b90, type: 2}
---- !u!114 &1202951056
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1202951052}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cc55b7ef21c09064d9ffec4ab84fb6a0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EFRetileBackup
-  originalMesh: {fileID: 4300000, guid: 694d54de11ea06a4d9cc306982fbc7a0, type: 2}
-  originalMaterials:
-  - {fileID: 2100000, guid: d57212d80a4b4a340afc953d8e5bb324, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 694d54de11ea06a4d9cc306982fbc7a0, type: 2}
 --- !u!1 &1208124313
 GameObject:
   m_ObjectHideFlags: 0
@@ -51159,7 +51015,6 @@ GameObject:
   - component: {fileID: 1435674341}
   - component: {fileID: 1435674343}
   - component: {fileID: 1435674342}
-  - component: {fileID: 1435674344}
   m_Layer: 0
   m_Name: Wall_1_1A mesh
   m_TagString: Untagged
@@ -51238,22 +51093,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1435674340}
-  m_Mesh: {fileID: 4300000, guid: f0a4e0660e24e0a43b74222a9c5d8bf5, type: 2}
---- !u!114 &1435674344
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1435674340}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cc55b7ef21c09064d9ffec4ab84fb6a0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EFRetileBackup
-  originalMesh: {fileID: 4300000, guid: 694d54de11ea06a4d9cc306982fbc7a0, type: 2}
-  originalMaterials:
-  - {fileID: 2100000, guid: d57212d80a4b4a340afc953d8e5bb324, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 694d54de11ea06a4d9cc306982fbc7a0, type: 2}
 --- !u!1 &1436143676
 GameObject:
   m_ObjectHideFlags: 0
@@ -60720,7 +60560,6 @@ GameObject:
   - component: {fileID: 1568086300}
   - component: {fileID: 1568086302}
   - component: {fileID: 1568086301}
-  - component: {fileID: 1568086303}
   m_Layer: 0
   m_Name: Stone_9.2x2.7x0.6
   m_TagString: Untagged
@@ -60799,22 +60638,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1568086299}
-  m_Mesh: {fileID: 4300000, guid: 8c33f7a1eae9eae418087a2a71c13bdf, type: 2}
---- !u!114 &1568086303
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1568086299}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cc55b7ef21c09064d9ffec4ab84fb6a0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EFRetileBackup
-  originalMesh: {fileID: 4300000, guid: 694d54de11ea06a4d9cc306982fbc7a0, type: 2}
-  originalMaterials:
-  - {fileID: 2100000, guid: d57212d80a4b4a340afc953d8e5bb324, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 694d54de11ea06a4d9cc306982fbc7a0, type: 2}
 --- !u!1 &1570156761
 GameObject:
   m_ObjectHideFlags: 0
@@ -61679,7 +61503,7 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 3b4412fa03726ea40be3b9798a0f4227, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 7805f02cde847fa488989988fbc3d7eb, type: 2}
+      objectReference: {fileID: 2100000, guid: 6e55a13519423e04089b7929636b6db0, type: 2}
     - target: {fileID: 919132149155446097, guid: 3b4412fa03726ea40be3b9798a0f4227, type: 3}
       propertyPath: m_Name
       value: EF_LotusBig.001 (2)
@@ -64625,7 +64449,7 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 3def5ef340a6eb643a7c1abd856b2ddb, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: d57212d80a4b4a340afc953d8e5bb324, type: 2}
+      objectReference: {fileID: 2100000, guid: 7e2a0c93d6d2d8a46bada6b97bff9fca, type: 2}
     - target: {fileID: 919132149155446097, guid: 3def5ef340a6eb643a7c1abd856b2ddb, type: 3}
       propertyPath: m_Name
       value: EF_D_StoneStairs
@@ -64928,7 +64752,7 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 3b4412fa03726ea40be3b9798a0f4227, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 7805f02cde847fa488989988fbc3d7eb, type: 2}
+      objectReference: {fileID: 2100000, guid: 6e55a13519423e04089b7929636b6db0, type: 2}
     - target: {fileID: 919132149155446097, guid: 3b4412fa03726ea40be3b9798a0f4227, type: 3}
       propertyPath: m_Name
       value: EF_LotusBig.001
@@ -75328,7 +75152,7 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 01f6bea7ab4ae12419ade8deb453856a, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 7805f02cde847fa488989988fbc3d7eb, type: 2}
+      objectReference: {fileID: 2100000, guid: 6e55a13519423e04089b7929636b6db0, type: 2}
     - target: {fileID: 919132149155446097, guid: 01f6bea7ab4ae12419ade8deb453856a, type: 3}
       propertyPath: m_Name
       value: Leaf_Asset_Floating leaf 1_0
@@ -83777,7 +83601,6 @@ GameObject:
   - component: {fileID: 1907096957}
   - component: {fileID: 1907096959}
   - component: {fileID: 1907096958}
-  - component: {fileID: 1907096960}
   m_Layer: 0
   m_Name: Stone_0.6x2.1x1.4
   m_TagString: Untagged
@@ -83856,22 +83679,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1907096956}
-  m_Mesh: {fileID: 4300000, guid: e87fa20f26b56b0438f9361dfa832c26, type: 2}
---- !u!114 &1907096960
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1907096956}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cc55b7ef21c09064d9ffec4ab84fb6a0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EFRetileBackup
-  originalMesh: {fileID: 4300000, guid: e050c3e4976ab9d4ca674445997ac06e, type: 2}
-  originalMaterials:
-  - {fileID: 2100000, guid: d57212d80a4b4a340afc953d8e5bb324, type: 2}
+  m_Mesh: {fileID: 4300000, guid: e050c3e4976ab9d4ca674445997ac06e, type: 2}
 --- !u!1 &1907851119
 GameObject:
   m_ObjectHideFlags: 0
@@ -84357,7 +84165,7 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 01f6bea7ab4ae12419ade8deb453856a, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 7805f02cde847fa488989988fbc3d7eb, type: 2}
+      objectReference: {fileID: 2100000, guid: 6e55a13519423e04089b7929636b6db0, type: 2}
     - target: {fileID: 919132149155446097, guid: 01f6bea7ab4ae12419ade8deb453856a, type: 3}
       propertyPath: m_Name
       value: Leaf_Asset_Floating leaf 2_2
